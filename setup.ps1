@@ -11,7 +11,7 @@ if ($LASTEXITCODE) { throw 'This project expects a Python 3.14.6 virtual environ
 if ($LASTEXITCODE) { throw 'Wheel installation failed. Check the package index and interpreter version.' }
 & $python -m pip check
 if ($LASTEXITCODE) { throw 'Dependency conflict.' }
-& $python -c "import sklearn, scipy, seaborn, matplotlib, nbclient, nbformat, ipykernel, jupyterlab, fastapi, uvicorn, pytest, httpx; from kyc_core import initialize_directories; initialize_directories()"
+& $python -c "import mysql.connector, dotenv, sklearn, scipy, seaborn, matplotlib, nbclient, nbformat, ipykernel, jupyterlab, fastapi, uvicorn, pytest, httpx; from kyc_core import initialize_directories; initialize_directories()"
 if ($LASTEXITCODE) { throw 'Environment verification failed.' }
 & $python -m ipykernel install --prefix .venv --name kyc-garden --display-name 'Python (KYC Garden)'
 if ($LASTEXITCODE) { throw 'Kernel installation failed.' }

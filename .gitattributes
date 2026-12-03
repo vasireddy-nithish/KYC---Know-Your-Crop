@@ -1,0 +1,4 @@
+# These two source CSVs are byte-hashed by the trained model metadata.
+# Preserve their bytes on checkout across Windows, macOS and Linux.
+/datasets/plants_master.csv -text
+/field_crop/Crop_recommendation.csv -text

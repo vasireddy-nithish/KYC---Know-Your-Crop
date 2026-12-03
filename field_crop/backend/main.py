@@ -5,6 +5,7 @@ import numpy as np
 import sklearn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
+from database import store
 from field_crop.train import FEATURES, DATA, MODEL_DIR, FILENAMES
 
 app = FastAPI(title='KYC Field Crop API',version='1.1.0')
@@ -29,6 +30,11 @@ class CropInput(BaseModel):
     rainfall: float = Field(ge=0)
     model_name: str = 'naive_bayes'
 
+@app.exception_handler(store.DatabaseError)
+async def database_error(request, exc):
+    from fastapi.responses import JSONResponse
+    return JSONResponse(status_code=503, content={'detail':str(exc)})
+
 @app.get('/')
 def home(): return {'message':'Crop Recommendation API is running!'}
 
@@ -46,4 +52,6 @@ def predict_crop(data: CropInput):
     x=pd.DataFrame([[getattr(data,k) for k in FEATURES]],columns=FEATURES)
     pred=str(model.predict(x)[0]); p=model.predict_proba(x)[0]
     indices=np.argsort(p)[::-1][:3]
-    return {'recommended_crop':pred,'prediction_probability':round(float(p[np.where(model.classes_==pred)[0][0]])*100,2),'selected_model':data.model_name,'top_predictions':[{'crop':str(model.classes_[i]),'probability':round(float(p[i])*100,2)} for i in indices]}
+    result = {'recommended_crop':pred,'prediction_probability':round(float(p[np.where(model.classes_==pred)[0][0]])*100,2),'selected_model':data.model_name,'top_predictions':[{'crop':str(model.classes_[i]),'probability':round(float(p[i])*100,2)} for i in indices]}
+    store.save_prediction('field','predict',data.model_name,data.model_dump(mode='json'),result)
+    return result

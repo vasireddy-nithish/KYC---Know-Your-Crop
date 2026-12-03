@@ -87,3 +87,6 @@ Once the site works locally, use your existing authorized ngrok configuration to
 The garden dataset has 77 low-confidence records. Its ML model learns synthetic rule labels; scores are not growth probabilities. The field dataset holdout results do not establish field performance. Neither module is a substitute for local agronomic advice. The original field nutrient measurement scale is undocumented in the uploaded archive, so the UI avoids claiming a conversion. The integration uses a single process with independent model objects and synchronous endpoints that can serve simultaneous requests through FastAPI's thread pool; no guarantee of CPU speedup or fault isolation is made. Both artifacts must load for the combined app to start.
 
 See `INTEGRATION_STATUS.md` for actual verification and limitations. Windows scripts were adapted from the supplied previously tested project but this integrated archive has not been run on a fresh Windows machine. Browser automation was attempted and blocked by the sandbox policy. Load only trusted pickle files; regenerate from supplied source if uncertain.
+
+## MySQL integration (4.1)
+See [MYSQL_SETUP.md](MYSQL_SETUP.md) for local MySQL provisioning, seeding, testing and data architecture. With no `.env` configuration, the original CSV-only demonstration remains available.

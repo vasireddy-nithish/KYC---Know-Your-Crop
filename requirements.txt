@@ -24,3 +24,7 @@ pydantic==2.14.4
 # Testing
 pytest==9.2.0
 httpx==0.29.0
+
+# MySQL persistence (Python 3.14 supported)
+mysql-connector-python==9.7.0
+python-dotenv==1.2.2

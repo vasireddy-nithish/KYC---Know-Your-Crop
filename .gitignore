@@ -1,62 +1,19 @@
-# Virtual environments
 .venv/
-venv/
-env/
-
-# Python cache
 __pycache__/
-*.pyc
-*.pyo
-
-# Jupyter
+*.py[cod]
+.pytest_cache/
+.pytest_tmp/
 .ipynb_checkpoints/
 .ipython/
 .jupyter/
-
-# Testing
-.pytest_cache/
-.pytest_tmp/
-.coverage
-
-# Credentials
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 ngrok.yml
-
-# Operating system
-.DS_Store
-Thumbs.db
-
-# Temporary files
 *.log
 *.tmp
 *.zip
-
-.venv/
-venv/
-env/
-__pycache__/
-*.pyc
-*.pyo
-
-.ipynb_checkpoints/
-.ipython/
-.jupyter/
-
-.pytest_cache/
-.pytest_tmp/
-.coverage
-
-.env
-.env.*
-*.pem
-*.key
-ngrok.yml
-
 .DS_Store
 Thumbs.db
-*.log
-*.tmp
-*.zip
