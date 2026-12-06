@@ -1,19 +1,49 @@
-.venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.pytest_tmp/
-.ipynb_checkpoints/
-.ipython/
-.jupyter/
+# Private environment configuration
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-ngrok.yml
-*.log
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Pytest and temporary QA directories
+.pytest_cache/
+.pytest_*/
+.qa-run/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Coverage and temporary files
+.coverage
+.coverage.*
+htmlcov/
 *.tmp
-*.zip
+
+# Operating system files
 .DS_Store
 Thumbs.db
+
+# Private local configuration
+ngrok.yml
+ngrok.yaml
+
+# Local backups
+/reports/ui-redesign/frontend-before.zip
+/backups/
+# Additional local environments and secrets
+.venv*/
+*.pem
+*.key
+*.pfx
+credentials.json
+secrets/
+*.local
+*.log
+*-backup.sql
+*-dump.sql

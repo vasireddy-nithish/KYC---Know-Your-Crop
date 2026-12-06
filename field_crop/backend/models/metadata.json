@@ -1,4 +1,8 @@
 {
+  "artifact_version": 2,
+  "model_file": "serving_bundle.pkl",
+  "model_sha256": "a5a89af229ac266ddea00759cf98fc2e53522f28dfedfe1a1ff550961d27dfe6",
+  "selected_model": "random_forest",
   "sklearn_version": "1.8.0",
   "python_version": "3.14.6",
   "features": [
@@ -36,19 +40,315 @@
     "rice",
     "watermelon"
   ],
-  "train_rows": 1760,
+  "data_quality": {
+    "rows": 2200,
+    "classes": 22,
+    "missing_values": 0,
+    "invalid_labels": 0,
+    "duplicate_rows": 0,
+    "duplicate_feature_vectors": 0,
+    "invalid_measurements": 0
+  },
+  "random_seed": 42,
+  "cv_folds": 5,
+  "train_rows": 1320,
+  "validation_rows": 440,
   "test_rows": 440,
+  "serving_train_rows": 1760,
   "metrics": [
     {
-      "model": "naive_bayes",
-      "test_accuracy": 1.0,
-      "test_macro_f1": 1.0
+      "model": "random_forest",
+      "cv_macro_f1_mean": 0.9969644268774704,
+      "cv_macro_f1_std": 0.0015177865612648223,
+      "validation_accuracy": 0.990909090909091,
+      "validation_macro_precision": 0.9911141490088858,
+      "validation_macro_recall": 0.9909090909090907,
+      "validation_macro_f1": 0.9909034055375519,
+      "validation_weighted_f1": 0.9909034055375517,
+      "training_seconds": 0.20256579999113455,
+      "prediction_seconds": 0.008805999998003244,
+      "probability_seconds": 0.007285600004252046,
+      "test_accuracy": 0.9954545454545455,
+      "test_macro_precision": 0.9956709956709957,
+      "test_macro_recall": 0.9954545454545454,
+      "test_macro_f1": 0.9954517027687758,
+      "test_weighted_f1": 0.9954517027687759,
+      "selected": true
     },
     {
-      "model": "random_forest",
-      "test_accuracy": 0.9977272727272727,
-      "test_macro_f1": 0.997725851384388
+      "model": "gaussian_naive_bayes",
+      "cv_macro_f1_mean": 0.9961975731778103,
+      "cv_macro_f1_std": 0.002412437495995541,
+      "validation_accuracy": 0.990909090909091,
+      "validation_macro_precision": 0.991114149008886,
+      "validation_macro_recall": 0.990909090909091,
+      "validation_macro_f1": 0.9909034055375519,
+      "validation_weighted_f1": 0.990903405537552,
+      "training_seconds": 0.0024736000050324947,
+      "prediction_seconds": 0.0008363999950233847,
+      "probability_seconds": 0.0017708000086713582,
+      "test_accuracy": 0.9954545454545455,
+      "test_macro_precision": 0.9958677685950413,
+      "test_macro_recall": 0.9954545454545454,
+      "test_macro_f1": 0.9954431533378901,
+      "test_weighted_f1": 0.9954431533378901,
+      "selected": false
+    },
+    {
+      "model": "gradient_boosting",
+      "cv_macro_f1_mean": 0.9832549562865769,
+      "cv_macro_f1_std": 0.0060798235398315135,
+      "validation_accuracy": 0.9954545454545455,
+      "validation_macro_precision": 0.9956709956709957,
+      "validation_macro_recall": 0.9954545454545454,
+      "validation_macro_f1": 0.995451702768776,
+      "validation_weighted_f1": 0.9954517027687759,
+      "training_seconds": 3.1571661999914795,
+      "prediction_seconds": 0.003820500016445294,
+      "probability_seconds": 0.0036801000242121518,
+      "test_accuracy": 0.9886363636363636,
+      "test_macro_precision": 0.9892660369933097,
+      "test_macro_recall": 0.9886363636363634,
+      "test_macro_f1": 0.9886221288339389,
+      "test_weighted_f1": 0.9886221288339387,
+      "selected": false
+    },
+    {
+      "model": "decision_tree",
+      "cv_macro_f1_mean": 0.9808441303974901,
+      "cv_macro_f1_std": 0.008379755185563843,
+      "validation_accuracy": 0.9818181818181818,
+      "validation_macro_precision": 0.9819264069264069,
+      "validation_macro_recall": 0.9818181818181817,
+      "validation_macro_f1": 0.9818167604752971,
+      "validation_weighted_f1": 0.9818167604752971,
+      "training_seconds": 0.007494199991924688,
+      "prediction_seconds": 0.0005540999991353601,
+      "probability_seconds": 0.00039090000791475177,
+      "test_accuracy": 0.9795454545454545,
+      "test_macro_precision": 0.9805981896890987,
+      "test_macro_recall": 0.9795454545454546,
+      "test_macro_f1": 0.9794231513743707,
+      "test_weighted_f1": 0.979423151374371,
+      "selected": false
+    },
+    {
+      "model": "svm",
+      "cv_macro_f1_mean": 0.9796813945825804,
+      "cv_macro_f1_std": 0.006058579315380022,
+      "validation_accuracy": 0.9727272727272728,
+      "validation_macro_precision": 0.9734914075823167,
+      "validation_macro_recall": 0.9727272727272728,
+      "validation_macro_f1": 0.9726855621913387,
+      "validation_weighted_f1": 0.972685562191339,
+      "training_seconds": 0.29221819998929277,
+      "prediction_seconds": 0.06269520000205375,
+      "probability_seconds": 0.05624420000822283,
+      "test_accuracy": 0.9863636363636363,
+      "test_macro_precision": 0.9874065328610784,
+      "test_macro_recall": 0.9863636363636363,
+      "test_macro_f1": 0.9863380094445563,
+      "test_weighted_f1": 0.9863380094445564,
+      "selected": false
+    },
+    {
+      "model": "logistic_regression",
+      "cv_macro_f1_mean": 0.968971802461921,
+      "cv_macro_f1_std": 0.007780739881170768,
+      "validation_accuracy": 0.9727272727272728,
+      "validation_macro_precision": 0.9737359928747488,
+      "validation_macro_recall": 0.9727272727272726,
+      "validation_macro_f1": 0.9728072526532091,
+      "validation_weighted_f1": 0.9728072526532091,
+      "training_seconds": 0.03294800000730902,
+      "prediction_seconds": 0.0008225000055972487,
+      "probability_seconds": 0.0006934000120963901,
+      "test_accuracy": 0.9727272727272728,
+      "test_macro_precision": 0.9740217299040829,
+      "test_macro_recall": 0.9727272727272727,
+      "test_macro_f1": 0.9724640256149183,
+      "test_weighted_f1": 0.9724640256149185,
+      "selected": false
+    },
+    {
+      "model": "knn",
+      "cv_macro_f1_mean": 0.9603345247274646,
+      "cv_macro_f1_std": 0.007331699852199464,
+      "validation_accuracy": 0.9590909090909091,
+      "validation_macro_precision": 0.9629468028677515,
+      "validation_macro_recall": 0.959090909090909,
+      "validation_macro_f1": 0.958938745516648,
+      "validation_weighted_f1": 0.9589387455166481,
+      "training_seconds": 0.00399150000885129,
+      "prediction_seconds": 0.004190399980871007,
+      "probability_seconds": 0.002659599995240569,
+      "test_accuracy": 0.9795454545454545,
+      "test_macro_precision": 0.9803555030827759,
+      "test_macro_recall": 0.9795454545454544,
+      "test_macro_f1": 0.9792832328133997,
+      "test_weighted_f1": 0.9792832328133997,
+      "selected": false
     }
   ],
-  "limitations": "Dataset holdout performance; not independent field validation."
+  "global_feature_importance": [
+    {
+      "feature": "N",
+      "model_importance": 0.09636333302406673,
+      "model_method": "Impurity decrease across tree splits",
+      "permutation_mean": 0.19970122454095884,
+      "permutation_std": 0.01845576234778918
+    },
+    {
+      "feature": "P",
+      "model_importance": 0.1508498667073542,
+      "model_method": "Impurity decrease across tree splits",
+      "permutation_mean": 0.1142289108217905,
+      "permutation_std": 0.013352604006984202
+    },
+    {
+      "feature": "K",
+      "model_importance": 0.17539256542455192,
+      "model_method": "Impurity decrease across tree splits",
+      "permutation_mean": 0.14268238989531112,
+      "permutation_std": 0.011360989762584657
+    },
+    {
+      "feature": "temperature",
+      "model_importance": 0.07237530192534172,
+      "model_method": "Impurity decrease across tree splits",
+      "permutation_mean": 0.0064630200301779295,
+      "permutation_std": 0.003615641718765918
+    },
+    {
+      "feature": "humidity",
+      "model_importance": 0.22422658789267352,
+      "model_method": "Impurity decrease across tree splits",
+      "permutation_mean": 0.3230246839474644,
+      "permutation_std": 0.015601011277700368
+    },
+    {
+      "feature": "ph",
+      "model_importance": 0.050608119279420875,
+      "model_method": "Impurity decrease across tree splits",
+      "permutation_mean": 0.009725000850834256,
+      "permutation_std": 0.005563471304887859
+    },
+    {
+      "feature": "rainfall",
+      "model_importance": 0.2301842257465911,
+      "model_method": "Impurity decrease across tree splits",
+      "permutation_mean": 0.19416045818279926,
+      "permutation_std": 0.011580223328174388
+    }
+  ],
+  "physical_ranges": {
+    "N": {
+      "minimum": 0,
+      "maximum": 1000,
+      "unit": "source scale"
+    },
+    "P": {
+      "minimum": 0,
+      "maximum": 1000,
+      "unit": "source scale"
+    },
+    "K": {
+      "minimum": 0,
+      "maximum": 1000,
+      "unit": "source scale"
+    },
+    "temperature": {
+      "minimum": -60,
+      "maximum": 65,
+      "unit": "\u00b0C"
+    },
+    "humidity": {
+      "minimum": 0,
+      "maximum": 100,
+      "unit": "%"
+    },
+    "ph": {
+      "minimum": 0,
+      "maximum": 14,
+      "unit": "pH"
+    },
+    "rainfall": {
+      "minimum": 0,
+      "maximum": 12000,
+      "unit": "mm"
+    }
+  },
+  "training_support": {
+    "method": "Mean Euclidean distance to five neighbors after training-only standardization.",
+    "threshold": 0.9498524407314738,
+    "calibration_quantile": 0.95,
+    "reference_rows": 1320,
+    "distance_flag_rates": {
+      "validation": 0.05,
+      "holdout": 0.04772727272727273,
+      "synthetic_in_range": 0.7818181818181819
+    },
+    "observed_ranges": {
+      "N": {
+        "minimum": 0.0,
+        "maximum": 140.0
+      },
+      "P": {
+        "minimum": 5.0,
+        "maximum": 145.0
+      },
+      "K": {
+        "minimum": 5.0,
+        "maximum": 205.0
+      },
+      "temperature": {
+        "minimum": 8.825674745,
+        "maximum": 43.36051537
+      },
+      "humidity": {
+        "minimum": 14.27327988,
+        "maximum": 99.98187601
+      },
+      "ph": {
+        "minimum": 3.510404312,
+        "maximum": 9.93509073
+      },
+      "rainfall": {
+        "minimum": 20.49035619,
+        "maximum": 298.40184710000005
+      }
+    },
+    "limitations": "Synthetic examples test unusual combinations and do not establish real-world detection accuracy."
+  },
+  "perturbation": {
+    "default_half_widths": {
+      "N": 5.6,
+      "P": 6.152,
+      "K": 9.25,
+      "temperature": 0.81,
+      "humidity": 3.756,
+      "ph": 0.118,
+      "rainfall": 8.841
+    },
+    "max_half_widths": {
+      "N": 28.0,
+      "P": 30.762,
+      "K": 46.25,
+      "temperature": 4.049,
+      "humidity": 18.779,
+      "ph": 0.589,
+      "rainfall": 44.203
+    },
+    "description": "Default half-widths are 5% of the training 5th\u201395th percentile span; the maximum is 25%. These are dataset-based stress scenarios, and measurement uncertainty varies by instrument and location. Samples are uniform within each interval after intersecting it with the application limits.",
+    "stability_retention_thresholds": {
+      "stable_at_least": 0.9,
+      "sensitive_at_least": 0.7
+    }
+  },
+  "low_score_warning_thresholds": {
+    "top_probability": 0.5,
+    "top_two_margin": 0.1
+  },
+  "selection_rule": "Highest training CV macro F1, then validation macro F1, then model identifier.",
+  "limitations": "Evaluation uses held-out rows from the supplied dataset. Independent farm outcomes and geographic transfer have not been validated. Model class probabilities do not estimate crop survival or yield."
 }

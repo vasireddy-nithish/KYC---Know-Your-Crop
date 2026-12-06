@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KYC | Home Garden V3</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/predictors.css">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside id="sidebar" class="sidebar" aria-label="Workspace sidebar"></aside>
+  <header id="topbar" class="topbar"></header>
+  <main id="main" class="predictor-page" tabindex="-1">
+    <div class="page-intro">
+      <h1 id="view-title" tabindex="-1">Home garden recommendations</h1>
+      <p id="view-description">Find plants for your indoor, balcony or terrace garden with the Hyderabad-first catalogue.</p>
+    </div>
+    <nav class="module-switch" data-show="insights" aria-label="Choose a model" hidden>
+      <a href="/field-crops#insights">Field Crop Model</a>
+      <a href="#insights" aria-current="page">Home Garden Model</a>
+    </nav>
+    <nav class="module-switch" data-show="stability" aria-label="Choose an analysis" hidden>
+      <a href="/field-crops#stability">Field Crop Analysis</a>
+      <a href="#stability" aria-current="page">Home Garden Analysis</a>
+    </nav>
+    <div class="predictor-columns" data-show="predict stability">
+      <section class="panel" aria-labelledby="garden-heading">
+        <h2 id="garden-heading">Garden conditions</h2>
+        <p id="profile-notice" class="inline-status" role="status"></p>
+        <form id="garden" class="stack" aria-describedby="garden-note">
+          <div id="garden-inputs" class="condition-groups"></div>
+          <p class="note" id="garden-note">Use inside pot dimensions and actual capacity. Measure direct sun and bright indirect light separately.</p>
+          <div class="actions" data-show="predict">
+            <button type="submit">Recommend plants</button>
+            <button type="button" class="button-secondary" id="reset-conditions">Reset conditions</button>
+          </div>
+          <div data-show="stability" hidden>
+            <p class="note">The test varies sun, temperature, pH, pot size and watering interval across 100 trials using the model’s fixed seed of 42.</p>
+            <button type="button" id="robust">Test stability (100 trials)</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel" data-show="predict" aria-labelledby="recommendation-heading">
+        <h2 id="recommendation-heading">Plant recommendations</h2>
+        <div id="results" class="results" aria-live="polite">
+          <div class="result-empty">
+            <img src="/assets/garden-illustration.svg" width="112" height="82" alt="">
+            <h3>Your plant results will appear here</h3>
+            <p>Enter your growing conditions and select Recommend plants to see matching plants and their requirements.</p>
+          </div>
+        </div>
+        <a class="catalogue-link" href="#catalogue">Browse the plant catalogue</a>
+      </section>
+      <section class="panel" data-show="stability" aria-labelledby="stability-heading" hidden>
+        <h2 id="stability-heading">Stability results</h2>
+        <div id="garden-stability-results" class="results" aria-live="polite">
+          <div class="result-empty">
+            <h3>Run a garden stability test</h3>
+            <p>Use the current garden conditions to see how often the same plants stay in the top three.</p>
+          </div>
+        </div>
+        <details id="sensitivity-examples">
+          <summary>Notebook sensitivity examples</summary>
+          <p class="note">The evaluation notebook varied one measurement at a time for two reference gardens. These examples use the notebook’s balcony and terrace conditions.</p>
+          <div id="garden-sensitivity"></div>
+        </details>
+      </section>
+    </div>
+    <section id="catalogue" class="panel" data-show="predict" aria-labelledby="catalogue-heading">
+      <h2 id="catalogue-heading">Plant catalogue</h2>
+      <form id="plant-search" class="catalogue-form" role="search" aria-label="Plant catalogue">
+        <label>Common or scientific name <input id="search" type="search" placeholder="e.g. mint" maxlength="100"></label>
+        <button type="submit">Search catalogue</button>
+      </form>
+      <p id="catalogue-status" class="inline-status" role="status"></p>
+      <div id="plants" class="actions"></div>
+      <div id="detail" class="results" aria-live="polite"></div>
+    </section>
+    <section class="panel" data-show="insights" aria-labelledby="garden-model-heading" hidden>
+      <h2 id="garden-model-heading">Home garden model</h2>
+      <div id="garden-model" role="status">Loading model details…</div>
+    </section>
+    <p class="note" data-show="predict stability">When MySQL is enabled, KYC stores submitted conditions and results. Sign in before submitting to find them in <a href="/dashboard#history">My Workspace</a>.</p>
+  </main>
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/layout.js" defer></script>
+  <script src="/assets/conditions.js" defer></script>
+  <script src="/assets/garden.js" defer></script>
+</body>
+</html>

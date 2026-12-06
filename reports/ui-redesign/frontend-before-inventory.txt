@@ -1,0 +1,102 @@
+HTML routes: /, /field-crops, /home-garden, /dashboard. Swagger: /docs.
+
+conditions.js
+  50: input.addEventListener('input', () => input.setCustomValidity(
+  125: const profile = await request(`/api/profiles/${id}`);
+
+dashboard.html
+IDs: main, dashboard-heading, dashboard-intro, dashboard-status, auth, auth-heading, auth-form, registration-role, password-guidance, auth-submit, toggle-auth, workspace, dashboard-nav, account-profile, account-heading, account-email, account-form, account-submit, account-delete, account-status, feedback, feedback-heading, feedback-form, feedback-submit, feedback-cancel, feedback-status, feedback-list, profiles, profiles-heading, profiles-form, profile-module, profile-inputs, profiles-submit, profiles-cancel, profiles-status, profiles-list, history, history-heading, history-module, history-status, history-list, saved, save-heading, saved-form, saved-selection, saved-submit, saved-cancel, saved-status, saved-list, cases, case-heading, cases-description, share-form, share-selection, share-officer, share-cancel, cases-status, cases-list, case-comparison, case-detail, admin, admin-heading, admin-refresh, admin-status, admin-overview, admin-users
+
+dashboard.js
+  34: const result = await request(api + path);
+  38: const change = (path, method, body) => request(api + path, { method, body });
+  42: async function loadPage(key, path, filters = {}) {
+  45: const results = await get(`${path}?${query}`);
+  48: return loadPage(key, path, filters);
+  153: $('toggle-auth').addEventListener('click', () => showRegistration(!registration));
+  154: authForm.addEventListener('submit', event => {
+  159: const identity = await change(registration ? '/auth/register' : '/auth/login', 'POST', body);
+  199: await change('/auth/logout', 'POST');
+  219: const profile = await get('/profile');
+  227: accountForm.addEventListener('submit', event => {
+  231: await change('/profile', profileExists ? 'PATCH' : 'POST', body);
+  236: $('account-delete').addEventListener('click', () => {
+  239: await change('/profile', 'DELETE');
+  255: profileModule.addEventListener('change', () => {
+  260: $('profiles-cancel').addEventListener('click', () => resetProfile());
+  273: const page = await loadPage('profiles', '/profiles');
+  284: await change(`/profiles/${item.id}`, 'DELETE');
+  297: profileForm.addEventListener('submit', event => {
+  302: if (profileId !== undefined) await change(`/profiles/${profileId}`, 'PATCH', body);
+  303: else await change('/profiles', 'POST', { ...body, module });
+  316: $('feedback-cancel').addEventListener('click', resetFeedback);
+  319: const page = await loadPage('feedback', '/feedback');
+  338: await change(`/feedback/${item.id}`, 'DELETE');
+  349: feedbackForm.addEventListener('submit', event => {
+  353: if (feedbackId !== undefined) await change(`/feedback/${feedbackId}`, 'PATCH', body);
+  354: else await change('/feedback', 'POST', body);
+  407: const page = await loadPage('history', '/history', module ? { module } : {});
+  420: await change(`/history/${item.id}`, 'DELETE');
+  433: $('history-module').addEventListener('change', () => {
+  454: $('saved-cancel').addEventListener('click', resetSaved);
+  455: savedForm.addEventListener('submit', event => {
+  460: if (item.id) await change(`/saved-predictions/${item.id}`, 'PATCH', body);
+  461: else await change('/saved-predictions', 'POST', { ...body, prediction_id: item.prediction_id });
+  468: const page = await loadPage('saved', '/saved-predictions');
+  479: result.replaceChildren(predictionView(await get(`/history/${item.prediction_id}`)));
+  484: await change(`/saved-predictions/${item.id}`, 'DELETE');
+  510: const officers = await get('/officers?limit=100');
+  516: $('share-cancel').addEventListener('click', resetShare);
+  517: shareForm.addEventListener('submit', event => {
+  522: const shared = await change('/cases', 'POST', body);
+  530: const page = await loadPage('cases', '/cases');
+  546: const candidate = await get(`/cases/${item.id}`);
+  560: await change(`/cases/${item.id}`, 'DELETE');
+  610: form.addEventListener('submit', event => {
+  614: await change(path, note ? 'PATCH' : 'POST', { message: text.value });
+  639: item = await get(`/cases/${id}`);
+  666: await change(`/cases/${id}/notes/${note.id}`, 'DELETE');
+  697: form.addEventListener('submit', event => {
+  701: await change(`/admin/users/${item.id}`, 'PATCH', { role: roleSelect.value, active: flag.checked });
+  711: get('/admin/overview').catch(error => ({ error })),
+  712: loadPage('admin', '/admin/users'),
+  713: request('/health').catch(error => ({ error })),
+  714: get('/field/metadata').catch(() => null),
+  715: get('/garden/metadata').catch(() => null)
+  752: $('admin-refresh').addEventListener('click', () => {
+  756: request('/api/field/metadata').then(metadata => {
+  761: request('/api/garden/metadata').then(metadata => {
+  769: showWorkspace(await get('/auth/me'));
+  781: const readiness = await get('/auth/status');
+
+field.html
+IDs: main, conditions-heading, profile-notice, field-form, field-inputs, conditions-note, field-results, robustness-heading, robustness-form, perturbation-note, perturbation-inputs, robustness-results, model-heading, field-model
+
+field.js
+  117: output.replaceChildren(renderResult(await request(path, { method: 'POST', body: data })));
+  126: fieldForm.addEventListener('submit', event => {
+  131: robustnessForm.addEventListener('submit', event => {
+  193: request('/api/field/metadata').then(renderMetadata).catch(error => status($('field-model'), error.message, true));
+
+garden.html
+IDs: main, garden-heading, profile-notice, garden, garden-inputs, garden-note, robust, results, catalogue-heading, plant-search, search, catalogue-status, plants, detail, garden-model-heading, garden-model
+
+garden.js
+  49: target.replaceChildren(requirements(await request(`${base}/plants/${encodeURIComponent(id)}`)));
+  120: const result = await request(base + path, { method: 'POST', body: editor.read() });
+  130: form.addEventListener('submit', event => {
+  134: $('robust').addEventListener('click', () => {
+  138: $('plant-search').addEventListener('submit', async event => {
+  147: const results = await request(`${base}/plants?q=${encodeURIComponent($('search').value)}`);
+  157: request(`${base}/metadata`).then(metadata => {
+
+home.js
+  20: database = await request('/api/database/health');
+  31: const accounts = await request('/api/auth/status');
+
+index.html
+IDs: main, health
+
+site.js
+  32: element.addEventListener('click', onClick);
+  58: async function request(path, { method = 'GET', body, signal } = {}) {

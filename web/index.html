@@ -1,1 +1,69 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KYC | Know Your Crop</title><link rel="stylesheet" href="/assets/site.css"></head><body class="portal"><nav class="site-nav" aria-label="KYC navigation"><a class="site-brand" href="/" aria-current="page">KYC <span>Know Your Crop</span></a><div><a href="/field-crops">Field crops</a><a href="/home-garden">Home garden</a><a href="/docs">API</a></div></nav><main><div class="hero"><div class="eyebrow">Agricultural decision support / research prototype</div><h1>Find the right crop for your growing conditions.</h1><p>Two independent recommendation systems, one website. Choose the model suited to your growing environment.</p></div><div class="tiles"><article class="tile"><svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 29c10-9 24-9 34 0M3 35c10-9 24-9 34 0M20 24V7M20 16c-8 0-12-5-12-9 8 0 12 4 12 9M20 12c6 0 10-4 10-8-6 0-10 3-10 8"/></svg><div class="eyebrow">01 / Agriculture</div><h2>Field crop recommendation</h2><div class="num">22 crops</div><p>Use nitrogen, phosphorus, potassium, temperature, humidity, pH and rainfall. Compare Naive Bayes and Random Forest.</p><a class="btn" href="/field-crops">Explore field crops</a></article><article class="tile"><svg class="tile-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 23h20l-3 13H13zM20 23V8M20 17C11 17 7 12 7 6c9 0 13 5 13 11M20 13c7 0 12-4 12-10-8 0-12 5-12 10"/></svg><div class="eyebrow">02 / Urban gardening</div><h2>Home garden recommendation</h2><div class="num">77 plants</div><p>Rank plants for indoor, balcony and terrace conditions. Look up plant requirements and test recommendation stability.</p><a class="btn" href="/home-garden">Explore home garden</a></article></div><p id="health" class="status" aria-live="polite">Checking service status…</p><footer>When MySQL is enabled, submitted growing conditions and results are stored for project analysis. No account or contact information is requested. · Academic prototype · Garden scores reproduce synthetic rules, not measured growth outcomes. Field scores are model class estimates, not guarantees of crop success.</footer></main><script>fetch('/health').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{document.getElementById('health').textContent=d.status==='ok'?(d.database.status==='connected'?'Both recommendation services are online · MySQL connected.':'Both recommendation services are online · database disabled.'):'Check service status.'}).catch(()=>{document.getElementById('health').textContent='Could not verify service status.'});</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview | Know Your Crop</title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="overview-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside id="sidebar" class="sidebar" aria-label="Workspace sidebar"></aside>
+  <header id="topbar" class="topbar"></header>
+
+  <main id="main" tabindex="-1">
+    <section class="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-copy">
+        <p class="eyebrow">Intelligent cultivation</p>
+        <h1 id="welcome-title">Grow with knowledge.</h1>
+        <p>Smarter crop and garden decisions, powered by Machine Learning.</p>
+        <a class="btn" href="#growing-workspaces">Explore KYC <span aria-hidden="true">&darr;</span></a>
+      </div>
+      <img src="/assets/welcome-sprig.svg" alt="" class="welcome-art" width="264" height="163">
+    </section>
+
+    <section class="stats" aria-label="Project statistics">
+      <article><strong id="stat-crops">&mdash;</strong><p>Field crops</p></article>
+      <article><strong id="stat-plants">&mdash;</strong><p>Garden plants</p></article>
+      <article><strong id="stat-models">&mdash;</strong><p>Field classifiers</p></article>
+      <article><strong id="stat-samples">&mdash;</strong><p>Field data samples</p></article>
+    </section>
+    <p id="stats-status" class="note" role="status"></p>
+
+    <section id="growing-workspaces" class="growing-workspaces" tabindex="-1" aria-labelledby="growing-title">
+      <h2 id="growing-title">Choose your growing workspace</h2>
+      <div class="workspace-cards">
+        <article class="workspace-card">
+          <img src="/assets/field-illustration.svg" width="100" height="116" alt="">
+          <div>
+            <h3>Field Crops</h3>
+            <p>Find crops for your soil nutrients, temperature and rainfall.</p>
+            <a href="/field-crops">Open Field Predictor <span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+        <article class="workspace-card">
+          <img src="/assets/garden-illustration.svg" width="100" height="116" alt="">
+          <div>
+            <h3>Home Garden</h3>
+            <p>Find plants for your indoor, balcony or terrace garden.</p>
+            <a href="/home-garden">Explore Garden Plants <span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="quick-panel" aria-labelledby="quick-title">
+      <h2 id="quick-title">Beyond recommendations</h2>
+      <div class="quick-links">
+        <a href="/field-crops#insights"><strong>Model Insights</strong><span>Understand feature importance</span></a>
+        <a href="/field-crops#stability"><strong>Stability Analysis</strong><span>Explore changing conditions</span></a>
+        <a href="/dashboard"><strong>My Workspace</strong><span>Manage profiles and prediction history</span></a>
+      </div>
+    </section>
+  </main>
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/layout.js" defer></script>
+  <script src="/assets/home.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Browser version: Chrome/158.0.8127.108.
+Portal, keyboard skip link, live health, stylesheet 200/304, legacy CSS, favicon and Chrome cache reuse passed.
+Administrator signed in, assigned the officer role, and verified service health, models, imports, counts and refreshed monitoring.
+Farmer account, personal profile, field profile, feedback, refresh persistence and canceled/confirmed deletion passed.
+Farmer field recommendation, unfamiliar-input warning, loading/error validation, robustness/sensitivity, immutable history, bookmark CRUD and two explicit case shares passed.
+QA-UI-01 regression passed: the stale case response could not replace the latest selection and no prior note form stayed interactive while loading.
+Officer verified scoped sharing, blocked access for a second officer, compared results, inspected support, performed advisory-note CRUD with refresh, and lost access after farmer revocation.
+Gardener registration and login, indoor/balcony/terrace profiles, CRUD and refresh, private history, bookmarks, catalogue, child/pet filters, pot error feedback and robustness passed.
+All four pages at 320, 768 and 1280px passed overflow, keyboard skip and visible labels. Swagger initialized.
+Browser saw CSS 304 revalidation, zero unexpected local HTTP errors, no failed local requests, and no JavaScript exceptions or console.error calls.

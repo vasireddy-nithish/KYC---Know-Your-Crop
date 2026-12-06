@@ -1,1 +1,107 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KYC | Field crops</title><link rel="stylesheet" href="/assets/site.css"></head><body class="portal"><nav class="site-nav" aria-label="KYC navigation"><a class="site-brand" href="/">KYC <span>Know Your Crop</span></a><div><a href="/field-crops" aria-current="page">Field crops</a><a href="/home-garden">Home garden</a><a href="/docs">API</a></div></nav><main><div class="hero"><div class="eyebrow">01 / Agriculture</div><h1>Field crop recommendation</h1><p>Enter soil and climate parameters to classify one of 22 crops in the supplied dataset.</p></div><section class="panel"><h2>Growing conditions</h2><form id="field-form"><div class="fields-grid"><label>Nitrogen (N)<input name="N" type="number" min="0" step="any" value="90" required></label><label>Phosphorus (P)<input name="P" type="number" min="0" step="any" value="42" required></label><label>Potassium (K)<input name="K" type="number" min="0" step="any" value="43" required></label><label>Temperature (°C)<input name="temperature" type="number" step="any" value="20.88" required></label><label>Humidity (%)<input name="humidity" type="number" min="0" max="100" step="any" value="82" required></label><label>Soil pH<input name="ph" type="number" min="0" max="14" step="any" value="6.5" required></label><label>Rainfall (mm)<input name="rainfall" type="number" min="0" step="any" value="203" required></label><label>Classifier<select name="model_name"><option value="naive_bayes">Naive Bayes</option><option value="random_forest">Random Forest</option></select></label></div><p class="note">Use nutrient values on the same measurement scale as the original CSV; the source archive does not document a unit conversion. Example values are editable.</p><button type="submit" class="action">Recommend crop</button></form><div id="field-results" class="results" aria-live="polite"></div></section><section class="panel"><h2>About this model</h2><p class="muted">Predictions use the original seven-feature field-crop dataset. The displayed class probabilities are model outputs and may not be calibrated. They are not estimates of yield or guaranteed suitability, particularly outside the training distribution.</p></section><p class="status">When MySQL is enabled, submitted growing conditions and results are saved for project analysis.</p></main><script src="/assets/field.js" defer></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KYC | Field crop recommendation</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/predictors.css">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside id="sidebar" class="sidebar" aria-label="Workspace sidebar"></aside>
+  <header id="topbar" class="topbar"></header>
+  <main id="main" class="predictor-page" tabindex="-1">
+    <div class="page-intro">
+      <h1 id="view-title" tabindex="-1">Field crop recommendation</h1>
+      <p id="view-description">Find crops for your soil and climate using seven field measurements.</p>
+    </div>
+
+    <nav class="module-switch" data-show="insights" aria-label="Choose a model" hidden>
+      <a href="#insights" aria-current="page">Field Crop Model</a>
+      <a href="/home-garden#insights">Home Garden Model</a>
+    </nav>
+    <nav class="module-switch" data-show="stability" aria-label="Choose an analysis" hidden>
+      <a href="#stability" aria-current="page">Field Crop Analysis</a>
+      <a href="/home-garden#stability">Home Garden Analysis</a>
+    </nav>
+
+    <div class="predictor-columns" data-show="predict stability">
+      <div class="predictor-column">
+        <section class="panel" aria-labelledby="conditions-heading">
+          <h2 id="conditions-heading">Field conditions</h2>
+          <p id="profile-notice" class="inline-status" role="status"></p>
+          <form id="field-form" class="stack" aria-describedby="conditions-note">
+            <div id="field-inputs" class="condition-groups"></div>
+            <p id="conditions-note" class="note">Use the source dataset scale for N, P and K. The dataset does not specify a nutrient conversion or rainfall period.</p>
+            <div class="actions" data-show="predict">
+              <button type="submit">Predict crop</button>
+              <button type="button" class="button-secondary" id="reset-conditions">Reset conditions</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="robustness-heading" data-show="stability" hidden>
+          <h2 id="robustness-heading">Test settings</h2>
+          <form id="robustness-form" class="stack" aria-describedby="perturbation-note">
+            <div class="fields-grid">
+              <label>Vary measurements
+                <select name="mode">
+                  <option value="simultaneous">Together in each trial</option>
+                  <option value="individual">One per trial</option>
+                </select>
+              </label>
+              <label>Monte Carlo trials <input name="trials" type="number" min="2" max="500" value="100" required></label>
+              <label>Random seed <input name="seed" type="number" min="0" max="4294967295" value="42" required></label>
+            </div>
+            <fieldset class="condition-group">
+              <legend>Maximum change per measurement</legend>
+              <p id="perturbation-note" class="note">Use the measurement units above. Enter zero to hold a feature fixed.</p>
+              <div id="perturbation-inputs" class="fields-grid"></div>
+            </fieldset>
+            <div class="actions"><button type="submit" id="run-field-stability" disabled>Run stability test</button></div>
+          </form>
+        </section>
+      </div>
+
+      <section class="panel" data-show="predict" aria-labelledby="recommendation-heading">
+        <h2 id="recommendation-heading">Crop recommendation</h2>
+        <div id="field-results" class="results" aria-live="polite">
+          <div class="result-empty">
+            <img src="/assets/field-illustration.svg" width="112" height="82" alt="">
+            <h3>Your crop results will appear here</h3>
+            <p>Enter field conditions and select Predict crop to see the top three crops and their model scores.</p>
+          </div>
+        </div>
+      </section>
+      <section class="panel" data-show="stability" aria-labelledby="stability-heading" hidden>
+        <h2 id="stability-heading">Stability results</h2>
+        <div id="robustness-results" class="results" aria-live="polite">
+          <div class="result-empty">
+            <h3>Run a field stability test</h3>
+            <p>Choose how the measurements vary to see ranking changes, training support and one-at-a-time sensitivity.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" data-show="insights" aria-labelledby="model-heading" hidden>
+      <h2 id="model-heading">Field crop model</h2>
+      <div id="field-model" role="status">Loading model details…</div>
+      <details>
+        <summary>Held-out confusion matrix</summary>
+        <p class="note">Rows are observed crop labels and columns are model predictions. Off-diagonal cells count classification errors.</p>
+        <a href="/assets/field_crop_confusion_matrix.png" aria-label="Open full-size field crop confusion matrix">
+          <img class="model-matrix" src="/assets/field_crop_confusion_matrix.png" loading="lazy" alt="Confusion matrix of observed and predicted crops for the selected field model on the test split.">
+        </a>
+      </details>
+    </section>
+    <p class="note" data-show="predict stability">When MySQL is enabled, KYC stores submitted conditions and results. Sign in before submitting to find them in <a href="/dashboard#history">My Workspace</a>.</p>
+  </main>
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/layout.js" defer></script>
+  <script src="/assets/conditions.js" defer></script>
+  <script src="/assets/field.js" defer></script>
+</body>
+</html>

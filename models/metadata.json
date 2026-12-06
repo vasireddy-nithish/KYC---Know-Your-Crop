@@ -24,7 +24,7 @@
   "test_profiles": 90,
   "test_pairs": 6930,
   "selection_metric": "validation average precision",
-  "training_date": "2026-12-03T01:19:29.121766+00:00",
+  "training_date": "2026-12-06T11:44:33.192358+00:00",
   "random_seed": 42,
   "evaluation": [
     {

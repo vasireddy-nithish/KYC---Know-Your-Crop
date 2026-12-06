@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Workspace | Know Your Crop</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+</head>
+<body class="portal dashboard-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside id="sidebar" class="sidebar" aria-label="Workspace sidebar"></aside>
+  <header id="topbar" class="topbar"></header>
+
+  <main id="main" tabindex="-1">
+    <div class="page-heading">
+      <h1 id="dashboard-heading">My Workspace</h1>
+      <p id="dashboard-intro">Sign in to save growing profiles, see your prediction history, or work on shared cases.</p>
+    </div>
+    <p id="dashboard-status" class="inline-status" role="status">Checking your session…</p>
+
+    <section id="auth" class="panel auth-panel" aria-labelledby="auth-heading" hidden>
+      <h2 id="auth-heading">Sign in</h2>
+      <form id="auth-form" class="stack">
+        <label>Email <input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" maxlength="128" autocomplete="current-password" required></label>
+        <label id="registration-role" hidden>Account role
+          <select name="role">
+            <option value="farmer">Farmer</option>
+            <option value="home_gardener">Home Gardener</option>
+          </select>
+        </label>
+        <p id="password-guidance" class="note" hidden>Choose a password with at least 12 characters.</p>
+        <div class="actions">
+          <button type="submit" id="auth-submit">Sign in</button>
+          <button type="button" id="toggle-auth" class="button-secondary">Create account</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="workspace" hidden>
+      <nav id="dashboard-nav" class="actions section-nav" aria-label="Dashboard sections"></nav>
+
+      <div class="dashboard-grid">
+        <section id="account-profile" class="panel dashboard-section" aria-labelledby="account-heading">
+          <h2 id="account-heading">User profile</h2>
+          <p id="account-email" class="note"></p>
+          <form id="account-form" class="stack">
+            <label>Display name <input name="display_name" maxlength="100" autocomplete="name" required></label>
+            <label>Location <input name="location" maxlength="120"></label>
+            <label>About you <textarea name="bio" rows="3" maxlength="1000"></textarea></label>
+            <div class="actions">
+              <button type="submit" id="account-submit">Create profile</button>
+              <button type="button" id="account-delete" class="button-danger" hidden>Delete profile</button>
+            </div>
+          </form>
+          <p id="account-status" class="inline-status" role="status"></p>
+        </section>
+
+        <section id="feedback" class="panel dashboard-section" aria-labelledby="feedback-heading">
+          <h2 id="feedback-heading">Your feedback</h2>
+          <form id="feedback-form" class="stack">
+            <label>Subject <input name="subject" maxlength="100" required></label>
+            <label>Message <textarea name="message" rows="3" maxlength="2000" required></textarea></label>
+            <div class="actions">
+              <button type="submit" id="feedback-submit">Add feedback</button>
+              <button type="button" id="feedback-cancel" class="button-secondary" hidden>Cancel edit</button>
+            </div>
+          </form>
+          <p id="feedback-status" class="inline-status" role="status"></p>
+          <div id="feedback-list"></div>
+        </section>
+      </div>
+
+      <section id="profiles" class="panel dashboard-section" aria-labelledby="profiles-heading" hidden>
+        <h2 id="profiles-heading">Saved growing profiles</h2>
+        <form id="profiles-form" class="stack">
+          <div class="fields-grid">
+            <label>Profile type
+              <select name="module" id="profile-module">
+                <option value="field">Field</option>
+                <option value="garden">Garden</option>
+              </select>
+            </label>
+            <label>Profile name <input name="name" maxlength="100" required></label>
+          </div>
+          <div id="profile-inputs" class="fields-grid"></div>
+          <div class="actions">
+            <button type="submit" id="profiles-submit">Save new profile</button>
+            <button type="button" id="profiles-cancel" class="button-secondary" hidden>Cancel edit</button>
+          </div>
+        </form>
+        <p id="profiles-status" class="inline-status" role="status"></p>
+        <div id="profiles-list" class="record-grid"></div>
+      </section>
+
+      <section id="history" class="panel dashboard-section" aria-labelledby="history-heading" hidden>
+        <h2 id="history-heading">Prediction history</h2>
+        <p class="note">Run a recommendation or stability test while signed in to add it to your history.</p>
+        <label>Filter history
+          <select id="history-module">
+            <option value="">All modules</option>
+            <option value="field">Field crops</option>
+            <option value="garden">Home garden</option>
+          </select>
+        </label>
+        <p id="history-status" class="inline-status" role="status"></p>
+        <div id="history-list" class="record-grid"></div>
+      </section>
+
+      <section id="saved" class="panel dashboard-section" aria-labelledby="save-heading" hidden>
+        <h2 id="save-heading">Saved predictions</h2>
+        <form id="saved-form" class="stack" hidden>
+          <p id="saved-selection"></p>
+          <label>Label <input name="label" maxlength="100" required></label>
+          <label>Notes <textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+          <div class="actions">
+            <button type="submit" id="saved-submit">Save prediction</button>
+            <button type="button" id="saved-cancel" class="button-secondary">Cancel</button>
+          </div>
+        </form>
+        <p id="saved-status" class="inline-status" role="status"></p>
+        <div id="saved-list" class="record-grid"></div>
+      </section>
+
+      <section id="cases" class="panel dashboard-section" aria-labelledby="case-heading" hidden>
+        <h2 id="case-heading">Shared field cases</h2>
+        <p id="cases-description" class="note"></p>
+        <form id="share-form" class="stack" hidden>
+          <p id="share-selection"></p>
+          <label>Extension officer <select id="share-officer" name="officer_id" required></select></label>
+          <div class="actions">
+            <button type="submit">Share field case</button>
+            <button type="button" id="share-cancel" class="button-secondary">Cancel</button>
+          </div>
+        </form>
+        <p id="cases-status" class="inline-status" role="status"></p>
+        <div id="cases-list" class="record-grid"></div>
+        <div id="case-comparison" class="results" aria-live="polite"></div>
+        <article id="case-detail" class="results" aria-live="polite" hidden></article>
+      </section>
+
+      <section id="admin" class="panel dashboard-section" aria-labelledby="admin-heading" hidden>
+        <h2 id="admin-heading">Administration</h2>
+        <button id="admin-refresh" type="button" class="button-secondary">Refresh monitoring checks</button>
+        <p id="admin-status" class="inline-status" role="status"></p>
+        <div id="admin-overview"></div>
+        <div id="admin-users"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/layout.js" defer></script>
+  <script src="/assets/conditions.js" defer></script>
+  <script src="/assets/dashboard.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,3449 @@
+{
+  "dataset_rice_example": {
+    "inputs": {
+      "N": 90,
+      "P": 42,
+      "K": 43,
+      "temperature": 20.88,
+      "humidity": 82,
+      "ph": 6.5,
+      "rainfall": 203
+    },
+    "baseline": {
+      "recommended_crop": "rice",
+      "prediction_probability": 90.0,
+      "probability_label": "Estimated class probability from the model, expressed as a percent.",
+      "selected_model": "random_forest",
+      "top_predictions": [
+        {
+          "crop": "rice",
+          "probability": 90.0
+        },
+        {
+          "crop": "jute",
+          "probability": 10.0
+        },
+        {
+          "crop": "apple",
+          "probability": 0.0
+        }
+      ],
+      "training_support": {
+        "status": "supported",
+        "outside_dataset_ranges": [],
+        "unusual_combination": false,
+        "nearest_neighbor_distance": 0.475638,
+        "distance_threshold": 0.949852
+      },
+      "warnings": [],
+      "local_explanation": {
+        "method": "For each feature, hold the other inputs fixed and substitute its training median. The signed difference is the original crop score minus the replacement score. A positive value means the entered measurement raised this model score in that comparison. These comparisons depend on the chosen reference and do not establish causal effects.",
+        "features": [
+          {
+            "feature": "N",
+            "original_value": 90.0,
+            "reference_value": 37.0,
+            "probability_delta_pp": 59.0,
+            "reference_support": "low_support"
+          },
+          {
+            "feature": "P",
+            "original_value": 42.0,
+            "reference_value": 51.0,
+            "probability_delta_pp": -1.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "K",
+            "original_value": 43.0,
+            "reference_value": 32.0,
+            "probability_delta_pp": 18.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "temperature",
+            "original_value": 20.88,
+            "reference_value": 25.5530997,
+            "probability_delta_pp": 19.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "humidity",
+            "original_value": 82.0,
+            "reference_value": 80.564263145,
+            "probability_delta_pp": -2.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "ph",
+            "original_value": 6.5,
+            "reference_value": 6.4300748255,
+            "probability_delta_pp": 0.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "rainfall",
+            "original_value": 203.0,
+            "reference_value": 94.71767084,
+            "probability_delta_pp": 63.0,
+            "reference_support": "supported"
+          }
+        ]
+      }
+    },
+    "trials": 250,
+    "seed": 42,
+    "mode": "simultaneous",
+    "perturbations": {
+      "N": 5.6,
+      "P": 6.152,
+      "K": 9.25,
+      "temperature": 0.81,
+      "humidity": 3.756,
+      "ph": 0.118,
+      "rainfall": 8.841
+    },
+    "top1_retention": 0.936,
+    "top3_retention": 0.42,
+    "top3_overlap_mean": 0.8,
+    "switch_rate": 0.06399999999999995,
+    "crop_switching_frequency": {
+      "jute": 0.064,
+      "rice": 0.936
+    },
+    "probability_variation": {
+      "mean": 69.172,
+      "std": 18.752,
+      "min": 31.0,
+      "max": 99.0
+    },
+    "support_retention": 1.0,
+    "stability": "stable",
+    "warnings": [],
+    "sensitivity": [
+      {
+        "feature": "N",
+        "low": {
+          "value": 84.4,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 91.0
+            },
+            {
+              "crop": "jute",
+              "probability": 9.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 91.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 95.6,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 91.0
+            },
+            {
+              "crop": "jute",
+              "probability": 9.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 91.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 1.0,
+        "measurements": [
+          {
+            "value": 84.4,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 91.0
+              },
+              {
+                "crop": "jute",
+                "probability": 9.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 91.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 87.2,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 91.0
+              },
+              {
+                "crop": "jute",
+                "probability": 9.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 91.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 90.0,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 92.8,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 91.0
+              },
+              {
+                "crop": "jute",
+                "probability": 9.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 91.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 95.6,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 91.0
+              },
+              {
+                "crop": "jute",
+                "probability": 9.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 91.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "P",
+        "low": {
+          "value": 35.848,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 94.0
+            },
+            {
+              "crop": "jute",
+              "probability": 6.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 94.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 48.152,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 91.0
+            },
+            {
+              "crop": "jute",
+              "probability": 9.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 91.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 6.0,
+        "measurements": [
+          {
+            "value": 35.848,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 94.0
+              },
+              {
+                "crop": "jute",
+                "probability": 6.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 94.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 38.924,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 88.0
+              },
+              {
+                "crop": "jute",
+                "probability": 12.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 88.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 42.0,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 45.076,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 92.0
+              },
+              {
+                "crop": "jute",
+                "probability": 8.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 92.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 48.152,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 91.0
+              },
+              {
+                "crop": "jute",
+                "probability": 9.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 91.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "K",
+        "low": {
+          "value": 33.75,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 73.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 15.0
+            },
+            {
+              "crop": "jute",
+              "probability": 6.0
+            }
+          ],
+          "baseline_crop_probability": 73.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 52.25,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 55.0
+            },
+            {
+              "crop": "papaya",
+              "probability": 20.0
+            },
+            {
+              "crop": "jute",
+              "probability": 17.0
+            }
+          ],
+          "baseline_crop_probability": 55.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 39.0,
+        "measurements": [
+          {
+            "value": 33.75,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 73.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 15.0
+              },
+              {
+                "crop": "jute",
+                "probability": 6.0
+              }
+            ],
+            "baseline_crop_probability": 73.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 38.375,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 94.0
+              },
+              {
+                "crop": "jute",
+                "probability": 6.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 94.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 43.0,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 47.625,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 56.0
+              },
+              {
+                "crop": "papaya",
+                "probability": 19.0
+              },
+              {
+                "crop": "jute",
+                "probability": 17.0
+              }
+            ],
+            "baseline_crop_probability": 56.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 52.25,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 55.0
+              },
+              {
+                "crop": "papaya",
+                "probability": 20.0
+              },
+              {
+                "crop": "jute",
+                "probability": 17.0
+              }
+            ],
+            "baseline_crop_probability": 55.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "temperature",
+        "low": {
+          "value": 20.07,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 90.0
+            },
+            {
+              "crop": "jute",
+              "probability": 10.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 90.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 21.689999999999998,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 90.0
+            },
+            {
+              "crop": "jute",
+              "probability": 10.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 90.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 0.0,
+        "measurements": [
+          {
+            "value": 20.07,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 20.475,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 20.88,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 21.284999999999997,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 21.689999999999998,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "humidity",
+        "low": {
+          "value": 78.244,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 63.0
+            },
+            {
+              "crop": "jute",
+              "probability": 37.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 63.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 85.756,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 76.0
+            },
+            {
+              "crop": "jute",
+              "probability": 21.0
+            },
+            {
+              "crop": "pomegranate",
+              "probability": 2.0
+            }
+          ],
+          "baseline_crop_probability": 76.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 29.0,
+        "measurements": [
+          {
+            "value": 78.244,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 63.0
+              },
+              {
+                "crop": "jute",
+                "probability": 37.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 63.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 80.122,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 91.0
+              },
+              {
+                "crop": "jute",
+                "probability": 8.0
+              },
+              {
+                "crop": "watermelon",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 91.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 82.0,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 83.878,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 92.0
+              },
+              {
+                "crop": "jute",
+                "probability": 8.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 92.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 85.756,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 76.0
+              },
+              {
+                "crop": "jute",
+                "probability": 21.0
+              },
+              {
+                "crop": "pomegranate",
+                "probability": 2.0
+              }
+            ],
+            "baseline_crop_probability": 76.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "ph",
+        "low": {
+          "value": 6.382,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 90.0
+            },
+            {
+              "crop": "jute",
+              "probability": 10.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 90.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 6.618,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 90.0
+            },
+            {
+              "crop": "jute",
+              "probability": 10.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 90.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 1.0,
+        "measurements": [
+          {
+            "value": 6.382,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 6.441,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 6.5,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 6.559,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 89.0
+              },
+              {
+                "crop": "jute",
+                "probability": 11.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 89.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 6.618,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "rainfall",
+        "low": {
+          "value": 194.159,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 79.0
+            },
+            {
+              "crop": "jute",
+              "probability": 21.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 79.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 211.841,
+          "recommended_crop": "rice",
+          "top_predictions": [
+            {
+              "crop": "rice",
+              "probability": 94.0
+            },
+            {
+              "crop": "jute",
+              "probability": 6.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 94.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 15.0,
+        "measurements": [
+          {
+            "value": 194.159,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 79.0
+              },
+              {
+                "crop": "jute",
+                "probability": 21.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 79.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 198.5795,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 79.0
+              },
+              {
+                "crop": "jute",
+                "probability": 21.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 79.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 203.0,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 90.0
+              },
+              {
+                "crop": "jute",
+                "probability": 10.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 90.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 207.4205,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 92.0
+              },
+              {
+                "crop": "jute",
+                "probability": 8.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 92.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 211.841,
+            "recommended_crop": "rice",
+            "top_predictions": [
+              {
+                "crop": "rice",
+                "probability": 94.0
+              },
+              {
+                "crop": "jute",
+                "probability": 6.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 94.0,
+            "training_support": "supported"
+          }
+        ]
+      }
+    ]
+  },
+  "lowest_validation_margin": {
+    "inputs": {
+      "N": 98.0,
+      "P": 35.0,
+      "K": 18.0,
+      "temperature": 23.79746068,
+      "humidity": 74.82913698,
+      "ph": 6.252797547999999,
+      "rainfall": 91.76337172
+    },
+    "baseline": {
+      "recommended_crop": "maize",
+      "prediction_probability": 74.0,
+      "probability_label": "Estimated class probability from the model, expressed as a percent.",
+      "selected_model": "random_forest",
+      "top_predictions": [
+        {
+          "crop": "maize",
+          "probability": 74.0
+        },
+        {
+          "crop": "cotton",
+          "probability": 24.0
+        },
+        {
+          "crop": "banana",
+          "probability": 1.0
+        }
+      ],
+      "training_support": {
+        "status": "supported",
+        "outside_dataset_ranges": [],
+        "unusual_combination": false,
+        "nearest_neighbor_distance": 0.531568,
+        "distance_threshold": 0.949852
+      },
+      "warnings": [],
+      "local_explanation": {
+        "method": "For each feature, hold the other inputs fixed and substitute its training median. The signed difference is the original crop score minus the replacement score. A positive value means the entered measurement raised this model score in that comparison. These comparisons depend on the chosen reference and do not establish causal effects.",
+        "features": [
+          {
+            "feature": "N",
+            "original_value": 98.0,
+            "reference_value": 37.0,
+            "probability_delta_pp": 52.0,
+            "reference_support": "low_support"
+          },
+          {
+            "feature": "P",
+            "original_value": 35.0,
+            "reference_value": 51.0,
+            "probability_delta_pp": 3.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "K",
+            "original_value": 18.0,
+            "reference_value": 32.0,
+            "probability_delta_pp": 40.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "temperature",
+            "original_value": 23.79746068,
+            "reference_value": 25.5530997,
+            "probability_delta_pp": 3.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "humidity",
+            "original_value": 74.82913698,
+            "reference_value": 80.564263145,
+            "probability_delta_pp": 38.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "ph",
+            "original_value": 6.252797547999999,
+            "reference_value": 6.4300748255,
+            "probability_delta_pp": 1.0,
+            "reference_support": "supported"
+          },
+          {
+            "feature": "rainfall",
+            "original_value": 91.76337172,
+            "reference_value": 94.71767084,
+            "probability_delta_pp": 0.0,
+            "reference_support": "supported"
+          }
+        ]
+      }
+    },
+    "trials": 250,
+    "seed": 42,
+    "mode": "simultaneous",
+    "perturbations": {
+      "N": 5.6,
+      "P": 6.152,
+      "K": 9.25,
+      "temperature": 0.81,
+      "humidity": 3.756,
+      "ph": 0.118,
+      "rainfall": 8.841
+    },
+    "top1_retention": 0.424,
+    "top3_retention": 0.096,
+    "top3_overlap_mean": 0.6146666666666666,
+    "switch_rate": 0.5760000000000001,
+    "crop_switching_frequency": {
+      "coffee": 0.004,
+      "cotton": 0.572,
+      "maize": 0.424
+    },
+    "probability_variation": {
+      "mean": 39.596,
+      "std": 27.55,
+      "min": 0.0,
+      "max": 100.0
+    },
+    "support_retention": 1.0,
+    "stability": "unstable",
+    "warnings": [
+      "The top crop changed in more than 30% of sampled scenarios. Recheck measurements before acting."
+    ],
+    "sensitivity": [
+      {
+        "feature": "N",
+        "low": {
+          "value": 92.4,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 76.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 22.0
+            },
+            {
+              "crop": "banana",
+              "probability": 1.0
+            }
+          ],
+          "baseline_crop_probability": 76.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 103.6,
+          "recommended_crop": "cotton",
+          "top_predictions": [
+            {
+              "crop": "cotton",
+              "probability": 65.0
+            },
+            {
+              "crop": "maize",
+              "probability": 33.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 2.0
+            }
+          ],
+          "baseline_crop_probability": 33.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 43.0,
+        "measurements": [
+          {
+            "value": 92.4,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 76.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 22.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 76.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 95.2,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 75.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 23.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 75.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 98.0,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 100.8,
+            "recommended_crop": "cotton",
+            "top_predictions": [
+              {
+                "crop": "cotton",
+                "probability": 65.0
+              },
+              {
+                "crop": "maize",
+                "probability": 34.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 34.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 103.6,
+            "recommended_crop": "cotton",
+            "top_predictions": [
+              {
+                "crop": "cotton",
+                "probability": 65.0
+              },
+              {
+                "crop": "maize",
+                "probability": 33.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 2.0
+              }
+            ],
+            "baseline_crop_probability": 33.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "P",
+        "low": {
+          "value": 28.848,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 48.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 16.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 12.0
+            }
+          ],
+          "baseline_crop_probability": 48.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 41.152,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 72.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 24.0
+            },
+            {
+              "crop": "jute",
+              "probability": 2.0
+            }
+          ],
+          "baseline_crop_probability": 72.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 26.0,
+        "measurements": [
+          {
+            "value": 28.848,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 48.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 16.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 12.0
+              }
+            ],
+            "baseline_crop_probability": 48.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 31.924,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 48.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 16.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 12.0
+              }
+            ],
+            "baseline_crop_probability": 48.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 35.0,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 38.076,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 71.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "jute",
+                "probability": 2.0
+              }
+            ],
+            "baseline_crop_probability": 71.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 41.152,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 72.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "jute",
+                "probability": 2.0
+              }
+            ],
+            "baseline_crop_probability": 72.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "K",
+        "low": {
+          "value": 8.75,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 63.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 23.0
+            },
+            {
+              "crop": "orange",
+              "probability": 12.0
+            }
+          ],
+          "baseline_crop_probability": 63.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 27.25,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 49.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 19.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 49.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 25.0,
+        "measurements": [
+          {
+            "value": 8.75,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 63.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 23.0
+              },
+              {
+                "crop": "orange",
+                "probability": 12.0
+              }
+            ],
+            "baseline_crop_probability": 63.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 13.375,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 63.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 23.0
+              },
+              {
+                "crop": "orange",
+                "probability": 12.0
+              }
+            ],
+            "baseline_crop_probability": 63.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 18.0,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 22.625,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 73.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 25.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 73.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 27.25,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 49.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 19.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 49.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "temperature",
+        "low": {
+          "value": 22.98746068,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 72.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 25.0
+            },
+            {
+              "crop": "banana",
+              "probability": 1.0
+            }
+          ],
+          "baseline_crop_probability": 72.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 24.60746068,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 71.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 26.0
+            },
+            {
+              "crop": "banana",
+              "probability": 2.0
+            }
+          ],
+          "baseline_crop_probability": 71.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 3.0,
+        "measurements": [
+          {
+            "value": 22.98746068,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 72.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 25.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 72.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 23.39246068,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 72.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 25.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 72.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 23.79746068,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 24.20246068,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 72.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 25.0
+              },
+              {
+                "crop": "banana",
+                "probability": 2.0
+              }
+            ],
+            "baseline_crop_probability": 72.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 24.60746068,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 71.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 26.0
+              },
+              {
+                "crop": "banana",
+                "probability": 2.0
+              }
+            ],
+            "baseline_crop_probability": 71.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "humidity",
+        "low": {
+          "value": 71.07313698,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 98.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 2.0
+            },
+            {
+              "crop": "apple",
+              "probability": 0.0
+            }
+          ],
+          "baseline_crop_probability": 98.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 78.58513698,
+          "recommended_crop": "cotton",
+          "top_predictions": [
+            {
+              "crop": "cotton",
+              "probability": 56.0
+            },
+            {
+              "crop": "maize",
+              "probability": 39.0
+            },
+            {
+              "crop": "banana",
+              "probability": 3.0
+            }
+          ],
+          "baseline_crop_probability": 39.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 59.0,
+        "measurements": [
+          {
+            "value": 71.07313698,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 98.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 2.0
+              },
+              {
+                "crop": "apple",
+                "probability": 0.0
+              }
+            ],
+            "baseline_crop_probability": 98.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 72.95113698,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 93.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 4.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 2.0
+              }
+            ],
+            "baseline_crop_probability": 93.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 74.82913698,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 76.70713698,
+            "recommended_crop": "cotton",
+            "top_predictions": [
+              {
+                "crop": "cotton",
+                "probability": 55.0
+              },
+              {
+                "crop": "maize",
+                "probability": 41.0
+              },
+              {
+                "crop": "banana",
+                "probability": 3.0
+              }
+            ],
+            "baseline_crop_probability": 41.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 78.58513698,
+            "recommended_crop": "cotton",
+            "top_predictions": [
+              {
+                "crop": "cotton",
+                "probability": 56.0
+              },
+              {
+                "crop": "maize",
+                "probability": 39.0
+              },
+              {
+                "crop": "banana",
+                "probability": 3.0
+              }
+            ],
+            "baseline_crop_probability": 39.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "ph",
+        "low": {
+          "value": 6.134797547999999,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 74.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 24.0
+            },
+            {
+              "crop": "banana",
+              "probability": 1.0
+            }
+          ],
+          "baseline_crop_probability": 74.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 6.370797548,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 74.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 23.0
+            },
+            {
+              "crop": "banana",
+              "probability": 1.0
+            }
+          ],
+          "baseline_crop_probability": 74.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 0.0,
+        "measurements": [
+          {
+            "value": 6.134797547999999,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 6.193797547999999,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 6.252797547999999,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 6.3117975479999995,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 6.370797548,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 23.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          }
+        ]
+      },
+      {
+        "feature": "rainfall",
+        "low": {
+          "value": 82.92237172,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 72.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 27.0
+            },
+            {
+              "crop": "banana",
+              "probability": 1.0
+            }
+          ],
+          "baseline_crop_probability": 72.0,
+          "training_support": "supported"
+        },
+        "high": {
+          "value": 100.60437171999999,
+          "recommended_crop": "maize",
+          "top_predictions": [
+            {
+              "crop": "maize",
+              "probability": 74.0
+            },
+            {
+              "crop": "cotton",
+              "probability": 22.0
+            },
+            {
+              "crop": "banana",
+              "probability": 1.0
+            }
+          ],
+          "baseline_crop_probability": 74.0,
+          "training_support": "supported"
+        },
+        "probability_range_pp": 2.0,
+        "measurements": [
+          {
+            "value": 82.92237172,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 72.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 27.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 72.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 87.34287172,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 72.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 27.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 72.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 91.76337172,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 24.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 96.18387171999998,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 23.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          },
+          {
+            "value": 100.60437171999999,
+            "recommended_crop": "maize",
+            "top_predictions": [
+              {
+                "crop": "maize",
+                "probability": 74.0
+              },
+              {
+                "crop": "cotton",
+                "probability": 22.0
+              },
+              {
+                "crop": "banana",
+                "probability": 1.0
+              }
+            ],
+            "baseline_crop_probability": 74.0,
+            "training_support": "supported"
+          }
+        ]
+      }
+    ]
+  },
+  "unusual_in_range_example": {
+    "inputs": {
+      "N": 97.0,
+      "P": 8.0,
+      "K": 204.0,
+      "temperature": 30.33499674,
+      "humidity": 19.68538502,
+      "ph": 5.414492777,
+      "rainfall": 73.55807954
+    },
+    "baseline": {
+      "recommended_crop": "chickpea",
+      "prediction_probability": 35.0,
+      "probability_label": "Estimated class probability from the model, expressed as a percent.",
+      "selected_model": "random_forest",
+      "top_predictions": [
+        {
+          "crop": "chickpea",
+          "probability": 35.0
+        },
+        {
+          "crop": "coffee",
+          "probability": 17.0
+        },
+        {
+          "crop": "grapes",
+          "probability": 14.0
+        }
+      ],
+      "training_support": {
+        "status": "low_support",
+        "outside_dataset_ranges": [],
+        "unusual_combination": true,
+        "nearest_neighbor_distance": 4.010403,
+        "distance_threshold": 0.949852
+      },
+      "warnings": [
+        "The measurements are far from nearby training examples. Treat this recommendation as exploratory.",
+        "The model scores do not show a clear leading crop. Compare the highest-ranked alternatives."
+      ],
+      "local_explanation": {
+        "method": "For each feature, hold the other inputs fixed and substitute its training median. The signed difference is the original crop score minus the replacement score. A positive value means the entered measurement raised this model score in that comparison. These comparisons depend on the chosen reference and do not establish causal effects.",
+        "features": [
+          {
+            "feature": "N",
+            "original_value": 97.0,
+            "reference_value": 37.0,
+            "probability_delta_pp": -8.0,
+            "reference_support": "low_support"
+          },
+          {
+            "feature": "P",
+            "original_value": 8.0,
+            "reference_value": 51.0,
+            "probability_delta_pp": 0.0,
+            "reference_support": "low_support"
+          },
+          {
+            "feature": "K",
+            "original_value": 204.0,
+            "reference_value": 32.0,
+            "probability_delta_pp": 24.0,
+            "reference_support": "low_support"
+          },
+          {
+            "feature": "temperature",
+            "original_value": 30.33499674,
+            "reference_value": 25.5530997,
+            "probability_delta_pp": -4.0,
+            "reference_support": "low_support"
+          },
+          {
+            "feature": "humidity",
+            "original_value": 19.68538502,
+            "reference_value": 80.564263145,
+            "probability_delta_pp": 28.0,
+            "reference_support": "low_support"
+          },
+          {
+            "feature": "ph",
+            "original_value": 5.414492777,
+            "reference_value": 6.4300748255,
+            "probability_delta_pp": -6.0,
+            "reference_support": "low_support"
+          },
+          {
+            "feature": "rainfall",
+            "original_value": 73.55807954,
+            "reference_value": 94.71767084,
+            "probability_delta_pp": 0.0,
+            "reference_support": "low_support"
+          }
+        ]
+      }
+    },
+    "trials": 250,
+    "seed": 42,
+    "mode": "simultaneous",
+    "perturbations": {
+      "N": 5.6,
+      "P": 6.152,
+      "K": 9.25,
+      "temperature": 0.81,
+      "humidity": 3.756,
+      "ph": 0.118,
+      "rainfall": 8.841
+    },
+    "top1_retention": 1.0,
+    "top3_retention": 1.0,
+    "top3_overlap_mean": 1.0,
+    "switch_rate": 0.0,
+    "crop_switching_frequency": {
+      "chickpea": 1.0
+    },
+    "probability_variation": {
+      "mean": 34.32,
+      "std": 1.751,
+      "min": 32.0,
+      "max": 37.0
+    },
+    "support_retention": 0.0,
+    "stability": "stable",
+    "warnings": [
+      "The measurements are far from nearby training examples. Treat this recommendation as exploratory.",
+      "The model scores do not show a clear leading crop. Compare the highest-ranked alternatives.",
+      "Some simulated conditions had low training support. Interpret stability alongside this coverage."
+    ],
+    "sensitivity": [
+      {
+        "feature": "N",
+        "low": {
+          "value": 91.4,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "high": {
+          "value": 102.6,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 16.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "probability_range_pp": 0.0,
+        "measurements": [
+          {
+            "value": 91.4,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 94.2,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 97.0,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 99.8,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 16.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 102.6,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 16.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          }
+        ]
+      },
+      {
+        "feature": "P",
+        "low": {
+          "value": 1.8479999999999999,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "high": {
+          "value": 14.152000000000001,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "probability_range_pp": 0.0,
+        "measurements": [
+          {
+            "value": 1.8479999999999999,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 4.924,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 8.0,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 11.076,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 14.152000000000001,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          }
+        ]
+      },
+      {
+        "feature": "K",
+        "low": {
+          "value": 194.75,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "high": {
+          "value": 213.25,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "probability_range_pp": 0.0,
+        "measurements": [
+          {
+            "value": 194.75,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 199.375,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 204.0,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 208.625,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 213.25,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          }
+        ]
+      },
+      {
+        "feature": "temperature",
+        "low": {
+          "value": 29.524996740000002,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 18.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "high": {
+          "value": 31.14499674,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "probability_range_pp": 0.0,
+        "measurements": [
+          {
+            "value": 29.524996740000002,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 18.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 29.92999674,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 30.33499674,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 30.739996740000002,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 31.14499674,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          }
+        ]
+      },
+      {
+        "feature": "humidity",
+        "low": {
+          "value": 15.929385019999998,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 36.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 36.0,
+          "training_support": "low_support"
+        },
+        "high": {
+          "value": 23.44138502,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 32.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 32.0,
+          "training_support": "low_support"
+        },
+        "probability_range_pp": 4.0,
+        "measurements": [
+          {
+            "value": 15.929385019999998,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 36.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 36.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 17.807385019999998,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 36.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 36.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 19.68538502,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 21.56338502,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 32.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 32.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 23.44138502,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 32.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 32.0,
+            "training_support": "low_support"
+          }
+        ]
+      },
+      {
+        "feature": "ph",
+        "low": {
+          "value": 5.296492777,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "high": {
+          "value": 5.532492777000001,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 35.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 35.0,
+          "training_support": "low_support"
+        },
+        "probability_range_pp": 0.0,
+        "measurements": [
+          {
+            "value": 5.296492777,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 5.355492777,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 5.414492777,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 5.473492777000001,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 5.532492777000001,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          }
+        ]
+      },
+      {
+        "feature": "rainfall",
+        "low": {
+          "value": 64.71707954,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 34.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 15.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 14.0
+            }
+          ],
+          "baseline_crop_probability": 34.0,
+          "training_support": "low_support"
+        },
+        "high": {
+          "value": 82.39907953999999,
+          "recommended_crop": "chickpea",
+          "top_predictions": [
+            {
+              "crop": "chickpea",
+              "probability": 36.0
+            },
+            {
+              "crop": "coffee",
+              "probability": 17.0
+            },
+            {
+              "crop": "grapes",
+              "probability": 13.0
+            }
+          ],
+          "baseline_crop_probability": 36.0,
+          "training_support": "low_support"
+        },
+        "probability_range_pp": 2.0,
+        "measurements": [
+          {
+            "value": 64.71707954,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 34.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 15.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 34.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 69.13757953999999,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 15.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 73.55807954,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 35.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 14.0
+              }
+            ],
+            "baseline_crop_probability": 35.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 77.97857954,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 36.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 13.0
+              }
+            ],
+            "baseline_crop_probability": 36.0,
+            "training_support": "low_support"
+          },
+          {
+            "value": 82.39907953999999,
+            "recommended_crop": "chickpea",
+            "top_predictions": [
+              {
+                "crop": "chickpea",
+                "probability": 36.0
+              },
+              {
+                "crop": "coffee",
+                "probability": 17.0
+              },
+              {
+                "crop": "grapes",
+                "probability": 13.0
+              }
+            ],
+            "baseline_crop_probability": 36.0,
+            "training_support": "low_support"
+          }
+        ]
+      }
+    ]
+  }
+}

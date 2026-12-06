@@ -1,0 +1,1522 @@
+{
+  "info": {
+    "name": "KYC | Know Your Crop",
+    "description": "Set base_url to localhost or your authorized HTTPS domain. Set disposable email and password. Keep cookie storage enabled for signed-in workflows. Use the Public, Session, and Signed-in workflows folders in order for a first review.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8001",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "review-farmer@example.com",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "role",
+      "value": "farmer",
+      "type": "string"
+    },
+    {
+      "key": "csrf_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "profile_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "garden_profile_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "prediction_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "saved_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "feedback_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Application health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Database health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/database/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Account service readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/auth/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Field model metadata",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/field/metadata"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Field crop prediction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/field/predict",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"N\": 90,\n  \"P\": 42,\n  \"K\": 43,\n  \"temperature\": 20.88,\n  \"humidity\": 82,\n  \"ph\": 6.5,\n  \"rainfall\": 203\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Legacy crop prediction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/predict",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"N\": 90,\n  \"P\": 42,\n  \"K\": 43,\n  \"temperature\": 20.88,\n  \"humidity\": 82,\n  \"ph\": 6.5,\n  \"rainfall\": 203\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Field robustness",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/field/robustness?trials=60&seed=42",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"N\": 90,\n  \"P\": 42,\n  \"K\": 43,\n  \"temperature\": 20.88,\n  \"humidity\": 82,\n  \"ph\": 6.5,\n  \"rainfall\": 203,\n  \"mode\": \"simultaneous\",\n  \"perturbations\": {\n    \"rainfall\": 12,\n    \"ph\": 0.25\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Garden catalogue search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/garden/plants?q=tomato"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Garden recommendation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/garden/recommend?limit=5",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"balcony\",\n  \"sunlight_hours\": 4,\n  \"temperature_c\": 26,\n  \"ph\": 6.5,\n  \"diameter_cm\": 30,\n  \"depth_cm\": 25,\n  \"volume_l\": 12,\n  \"category\": \"vegetable\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Garden robustness",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/garden/robustness?trials=10",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"balcony\",\n  \"sunlight_hours\": 4,\n  \"temperature_c\": 26,\n  \"ph\": 6.5,\n  \"diameter_cm\": 30,\n  \"depth_cm\": 25,\n  \"volume_l\": 12,\n  \"category\": \"vegetable\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid field temperature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/field/predict",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"N\": 90,\n  \"P\": 42,\n  \"K\": 43,\n  \"temperature\": 1000,\n  \"humidity\": 82,\n  \"ph\": 6.5,\n  \"rainfall\": 203\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid garden geometry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/garden/recommend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"balcony\",\n  \"sunlight_hours\": 4,\n  \"temperature_c\": 26,\n  \"ph\": 6.5,\n  \"diameter_cm\": 5,\n  \"depth_cm\": 5,\n  \"volume_l\": 12,\n  \"category\": \"vegetable\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Private history denied without a session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/history"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([401]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Session",
+      "item": [
+        {
+          "name": "Public administrator registration denied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"administrator\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register a public role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"{{role}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([201,409]).to.include(pm.response.code);",
+                  "});",
+                  "const csrf = pm.cookies.get('kyc_csrf');",
+                  "if (csrf) pm.collectionVariables.set('csrf_token', csrf);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "const csrf = pm.cookies.get('kyc_csrf');",
+                  "if (csrf) pm.collectionVariables.set('csrf_token', csrf);",
+                  "pm.test('CSRF cookie received', () => pm.expect(csrf).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin overview denied for a public role",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/overview"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Signed-in workflows",
+      "item": [
+        {
+          "name": "Create personal profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"display_name\": \"KYC Review\",\n  \"location\": \"Demo plot\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([201,409]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read personal profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/profile"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update personal profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Evaluation account\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete personal profile",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/profile"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([204]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create field profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"module\": \"field\",\n  \"name\": \"Field review plot\",\n  \"inputs\": {\n    \"N\": 90,\n    \"P\": 42,\n    \"K\": 43,\n    \"temperature\": 20.88,\n    \"humidity\": 82,\n    \"ph\": 6.5,\n    \"rainfall\": 203\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('profile_id', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read field profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/profiles/{{profile_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Resolved the selected record', () => {",
+                  "  pm.expect(String(pm.response.json().id)).to.equal(String(pm.collectionVariables.get('profile_id')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update field profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/profiles/{{profile_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Renamed field plot\",\n  \"inputs\": {\n    \"N\": 90,\n    \"P\": 42,\n    \"K\": 43,\n    \"temperature\": 20.88,\n    \"humidity\": 83,\n    \"ph\": 6.5,\n    \"rainfall\": 203\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete field profile",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/profiles/{{profile_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([204]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create garden profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"module\": \"garden\",\n  \"name\": \"Balcony review garden\",\n  \"inputs\": {\n    \"location\": \"balcony\",\n    \"sunlight_hours\": 4,\n    \"temperature_c\": 26,\n    \"ph\": 6.5,\n    \"diameter_cm\": 30,\n    \"depth_cm\": 25,\n    \"volume_l\": 12,\n    \"category\": \"vegetable\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('garden_profile_id', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read garden profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/profiles/{{garden_profile_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Resolved the selected record', () => {",
+                  "  pm.expect(String(pm.response.json().id)).to.equal(String(pm.collectionVariables.get('garden_profile_id')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update garden profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/profiles/{{garden_profile_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated balcony\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete garden profile",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/profiles/{{garden_profile_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([204]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Authenticated field prediction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/field/predict",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"N\": 90,\n  \"P\": 42,\n  \"K\": 43,\n  \"temperature\": 20.88,\n  \"humidity\": 82,\n  \"ph\": 6.5,\n  \"rainfall\": 203\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read account history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/history?module=field"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "const recent = pm.response.json()[0];",
+                  "if (recent) pm.collectionVariables.set('prediction_id', recent.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read stored inputs and result",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/history/{{prediction_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Resolved the selected record', () => {",
+                  "  pm.expect(String(pm.response.json().id)).to.equal(String(pm.collectionVariables.get('prediction_id')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save a prediction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/saved-predictions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prediction_id\": {{prediction_id}},\n  \"label\": \"Review crop\",\n  \"notes\": \"Demo measurement\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('saved_id', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read saved prediction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/saved-predictions/{{saved_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Resolved the selected record', () => {",
+                  "  pm.expect(String(pm.response.json().id)).to.equal(String(pm.collectionVariables.get('saved_id')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update saved label",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/saved-predictions/{{saved_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Reviewed crop\",\n  \"notes\": \"Updated demo note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete saved label and notes",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/saved-predictions/{{saved_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([204]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/feedback",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Review notes\",\n  \"message\": \"Verified field presets.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('feedback_id', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read feedback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/feedback/{{feedback_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Resolved the selected record', () => {",
+                  "  pm.expect(String(pm.response.json().id)).to.equal(String(pm.collectionVariables.get('feedback_id')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update feedback",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/feedback/{{feedback_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Verified field and garden presets.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete feedback",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/feedback/{{feedback_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([204]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP status', () => {",
+                  "  pm.expect([204]).to.include(pm.response.code);",
+                  "});",
+                  "pm.collectionVariables.unset('csrf_token');"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csrf = pm.collectionVariables.get('csrf_token');",
+                  "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

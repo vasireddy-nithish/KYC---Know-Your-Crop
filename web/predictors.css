@@ -1,0 +1,46 @@
+/* Predictor forms, analysis controls and the results beside them. */
+.predictor-page .page-intro { margin-bottom: 1.3rem; }
+.predictor-page .page-intro h1 { margin: 0 0 .4rem; }
+.predictor-page .page-intro p { margin: 0; color: #506458; }
+.predictor-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.predictor-column { min-width: 0; }
+.predictor-page .panel h2 { margin-bottom: .9rem; }
+.predictor-page .panel h3 { margin: 1.1rem 0 .45rem; font-size: 1.02rem; }
+.predictor-page .panel h3:first-child { margin-top: 0; }
+.condition-groups { display: grid; gap: 1.1rem; }
+.condition-group { padding: 0; border: 0; min-width: 0; }
+.condition-group legend { float: none; padding: 0; margin: 0 0 .6rem; color: var(--green); font-size: .94rem; font-weight: 700; }
+.condition-group + .condition-group { padding-top: .2rem; }
+.predictor-page .fields-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.predictor-page #field-inputs .condition-group:first-child .fields-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.condition-group .check-label { align-self: center; }
+.predictor-page .note { line-height: 1.5; }
+.module-switch { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 1rem; }
+.module-switch a { display: inline-flex; align-items: center; min-height: 42px; padding: .45rem .85rem; color: var(--green); background: var(--white); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; font-weight: 600; }
+.module-switch a[aria-current="page"] { background: var(--green); color: white; border-color: var(--green); }
+.module-switch a:hover { text-decoration: underline; }
+.result-empty { text-align: center; background: var(--paper); padding: 1.6rem 1rem; border-radius: 8px; }
+.result-empty img { display: block; margin: 0 auto .8rem; object-fit: contain; }
+.result-empty p { max-width: 36ch; margin: .4rem auto 0; color: #506458; }
+.result-actions { margin: .85rem 0; }
+.result-actions a { font-size: .88rem; }
+.plant-card { margin: .8rem 0; padding: .9rem; border: 1px solid var(--line); border-radius: 8px; }
+.plant-card .plant-category { color: var(--muted); margin: -.2rem 0 .7rem; text-transform: capitalize; }
+.catalogue-link { display: inline-block; margin-top: .85rem; }
+.catalogue-form { display: flex; align-items: flex-end; gap: .7rem; flex-wrap: wrap; }
+.catalogue-form label { flex: 1 1 15rem; max-width: 30rem; }
+.model-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: 0 0 1rem; }
+.model-fact { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: .75rem .9rem; }
+.model-fact p { font-size: .86rem; color: #506458; margin: 0 0 .15rem; }
+.model-fact strong { font-size: 1.15rem; }
+.model-matrix { display: block; max-width: 100%; height: auto; }
+.predictor-page .bar-label, .predictor-page .key-values { overflow-wrap: anywhere; }
+.predictor-page details, .predictor-page #garden-model, .predictor-page #field-model { min-width: 0; }
+
+@media (max-width: 1000px) {
+  .predictor-columns { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 580px) {
+  .predictor-page .fields-grid, .predictor-page #field-inputs .condition-group:first-child .fields-grid,
+  .model-facts { grid-template-columns: 1fr; }
+}

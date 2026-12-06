@@ -3,7 +3,7 @@ from pathlib import Path
 import math, re
 import numpy as np
 import pandas as pd
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import Literal
 ROOT = Path(__file__).resolve().parent
 def initialize_directories(root=ROOT):
@@ -33,6 +33,17 @@ class Garden(BaseModel):
     pet_safe_only: bool = False
     child_safe_only: bool = False
     category: str = 'all'
+
+    @field_validator(
+        'sunlight_hours', 'temperature_c', 'ph', 'diameter_cm', 'depth_cm',
+        'volume_l', 'space_m2', 'water_check_days', 'month', mode='before',
+    )
+    @classmethod
+    def reject_boolean_measurements(cls, value):
+        if isinstance(value, bool):
+            raise ValueError('Enter a numeric measurement.')
+        return value
+
     @model_validator(mode='after')
     def geometry(self):
         if self.volume_l > math.pi*(self.diameter_cm/2)**2*self.depth_cm/1000*1.01:

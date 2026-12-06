@@ -1,0 +1,21 @@
+KYC - KNOW YOUR CROP
+
+WINDOWS:
+1. Install Python 3.14.6 (64-bit).
+2. Extract this ZIP.
+3. Double-click setup.bat.
+4. Double-click start.bat.
+5. Open http://127.0.0.1:8001/
+
+MACOS:
+1. Install Python 3.14.6.
+2. Extract this ZIP.
+3. Open Terminal in the extracted folder.
+4. Run ./setup.sh
+5. Run ./start.sh
+
+DATABASE:
+The public recommendation pages can run in database mode OFF.
+Follow MYSQL_SETUP.md to enable persistence and the stakeholder dashboard.
+
+Stop the application with Ctrl+C in the server terminal.
