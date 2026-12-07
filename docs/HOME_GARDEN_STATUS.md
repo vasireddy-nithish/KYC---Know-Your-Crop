@@ -1,3 +1,5 @@
+> Historical garden training and evaluation record. Current API and browser checks are in the [verification report](FINAL_VERIFICATION_REPORT.md).
+
 # Historical local verification report
 
 This report records an earlier standalone home-garden verification snapshot. Its notebook workflow, test count and environment details predate the consolidated notebook and integrated repository updates; do not treat it as the current verification result.

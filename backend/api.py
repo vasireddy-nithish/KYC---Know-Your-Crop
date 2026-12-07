@@ -16,10 +16,9 @@ from api.garden import (
     plants,
     rank,
     router,
-    stability,
 )
 
 __all__ = [
     'META', 'PIPELINE', 'PLANTS', 'SUPPORT', 'catalogue', 'health', 'home',
-    'metadata', 'plant', 'plants', 'rank', 'router', 'stability',
+    'metadata', 'plant', 'plants', 'rank', 'router',
 ]

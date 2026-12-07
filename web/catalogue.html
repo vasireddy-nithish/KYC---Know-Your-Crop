@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KYC | Plant Catalogue</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/predictors.css">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside id="sidebar" class="sidebar" aria-label="Workspace sidebar"></aside>
+  <header id="topbar" class="topbar"></header>
+  <main id="main" class="predictor-page" tabindex="-1">
+    <section id="catalogue" class="panel" aria-labelledby="catalogue-heading">
+      <h1 id="catalogue-heading">Plant Catalogue</h1>
+      <form id="plant-search" class="catalogue-form" role="search" aria-label="Plant catalogue">
+        <label>Common or scientific name <input id="search" type="search" placeholder="e.g. mint" maxlength="100"></label>
+        <button type="submit">Search catalogue</button>
+      </form>
+      <p id="catalogue-status" class="inline-status" role="status"></p>
+      <div id="plants" class="actions"></div>
+      <div id="detail" class="results" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/layout.js" defer></script>
+  <script src="/assets/catalogue.js" defer></script>
+</body>
+</html>

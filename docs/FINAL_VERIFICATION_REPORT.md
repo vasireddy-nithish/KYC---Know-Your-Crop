@@ -1,162 +1,171 @@
-# KYC final verification report
+# KYC implementation report
 
-Independent QA performed on 6 December 2026 in the supplied Windows workspace. Status meanings are **PASS** for independently verified, **FAIL** for executed and unsuccessful, **BLOCKED** for an unavailable dependency or authorization, **NOT TESTED** for checks never run, and **MANUAL REVIEW** for human assessment.
+## Seven approved changes
 
-## 1. Executive summary
+| Change | Implementation | Verification |
+| --- | --- | --- |
+| 1. Public access | Removed account routing, session dependencies, password and cookie operations, the dashboard and private CRUD. The shared header now checks model/database health. Fresh schema installation omits account tables. | Home and forms open directly. Removed account and admin routes return 404. Existing database deletion was outside this migration. |
+| 2. Common histories | Both prediction handlers call one transactional writer. Two module-specific GET endpoints serve separate history pages. They return the latest 50 records with public input fields, UTC time, leading recommendation and score. | Real MySQL returned rice and Mint in their respective histories. Reading history left counts unchanged. Empty, rollback, offline, privacy and failure paths were checked. |
+| 3. Plant Catalogue | Moved the search form to /plant-catalogue. A shared plant-detail renderer serves both catalogue results and garden recommendations. The original search API, catalogue data and algorithm continue to supply the results. | Browser search for Mentha returned a selectable record with requirements. Common-name lookup, missing plant and database drift were also tested. |
+| 4. Retire deployed Stability Analysis | Removed its navigation, forms, request schemas, routes, result renderers and database writes. Kept offline perturbation, support and evaluation code. | Removed endpoints return 404. Both offline perturbation tests and the full garden evaluation notebook ran successfully. |
+| 5. Preserve Model Insights | Kept the field and garden metadata endpoints, charts, model comparison tables, descriptions and confusion matrix. Both views retain their original URLs. | Both metadata payloads matched baseline exactly. Chrome rendered each view, its chart and model selector at desktop and mobile widths. |
+| 6. Correct model controls | Inspection found the model-labelled links inside the shared predictor documents, intended for switching between Insights views. They now enter the DOM only when Insights is selected and are removed on return to prediction. They retain their original labels and destinations within Insights. | Chrome found no model-switch navigation on either predictor and found it on both Insights views. |
+| 7. Improve Overview | Revised the introductory copy, hero spacing and colour, statistics cards and feature links. The overview includes catalogue search, model evaluation and both histories. All counts are read from model metadata. | Chrome loaded 2,200 samples from the API and checked both viewport sizes. The metadata contains 22 field crops, 77 plants and 7 field classifiers. Existing illustrations were reused. The Swagger destination now shares the sidebar and breadcrumb. |
 
-**PASS** for local application verification. The final suite passed **68 of 68** tests with isolated live MySQL enabled. Chrome verified all four roles, CRUD, both model tools, and responsive layouts. Newman passed all 42 requests in the exported collection and a separate 23-request role workflow. The existing database and deployed model artifacts were preserved.
+## Code simplification and removed functions
 
-**BLOCKED** for unconditional submission or public use with the installed credential. QA found the active MySQL password in the shareable template and removed it. Authorized rotation of the exposed password remains pending. Live ngrok checks are separate and were blocked by the stopped agent.
+| Before | After | Reason |
+| --- | --- | --- |
+| save_prediction checked schema versions, locked a prediction author and session, and branched for robustness, sensitivity and ranked results. | One transaction inserts the snapshot, collects the module's ranked rows in an explicit loop and commits once. | Students can trace exactly which rows one submission creates. |
+| Field submit dispatched either prediction or perturbation requests using a supplied rendering callback. Garden run accepted a robustness flag controlling its URL, output panel and renderer. | predictField and recommendPlants each read one form, call one prediction endpoint and render one result. | The function names now describe the operation performed by the button. |
+| The garden handler called recommend inside annotate_support. | The handler computes ranked_plants and then passes it to annotate_support. | Both model steps can be inspected independently. |
+| The form reader mapped each input to a pair, then constructed an object from the pairs. | A loop reads each checkbox, select or numeric measurement into a named field. | Blank pH and boolean options are explicit. |
+| Layout fetched identity, profile and account readiness. Predictions also looked up saved profiles. | Navigation is built from the public destination list. One platform health request sets the status badge. | No identity is required to use the application. |
 
-## 2. Environment
+Removed functions include loadAccount, setAccount, signOut, csrfToken, loadProfile, resultActions, renderRobustness, loadSensitivityExamples, lock_prediction_author and the retired stability endpoint handlers. The process-wide error counter served the former administrator overview. Sanitized database and validation responses remain. All 21 direct packages retain runtime, research, notebook or test roles. Authentication used existing Python functionality, so removing it required zero package removals.
 
-**PASS.** Windows x64, Python 3.14.6, FastAPI 0.165.0, scikit-learn 1.8.0, MySQL 8.0.46, and Connector/Python 9.7.0. `pip check` passed. The initial port 8001 listener exited before the HTTP probe. After confirming the port was free, `start.bat` started the current KYC app. The final listener serves the corrected build at `http://127.0.0.1:8001/` with 36 documented API paths. Both modules, dashboard, Swagger and OpenAPI responded. The workspace had no Git metadata.
+### Example from the garden handler
 
-## 3. Existing database
+Before:
 
-**PASS.** Read-only audit confirmed `kyc`, `kyc_app@127.0.0.1`, TLS, 19 InnoDB tables with primary keys, six extra unique constraints, 36 indexes, 14 foreign keys, and zero orphans. All three migration checksums and both dataset fingerprints matched. All 77 complete catalogue records and all 2,200 field rows matched the source data. The seven pre-existing predictions remained three field and four garden records. One owner link, 23 ranking rows, all four role definitions and active admin ID 1 were confirmed. No private record contents were copied into this report. [Database evidence](../reports/verification/database.md)
-
-## 4. Migrations
-
-**PASS.** Fresh setup produced schema 3 on the separate loopback MySQL instance. Another disposable schema started from the original table definitions with one synthetic historic entry. Two migration runs and a repeat initialization retained the complete original test entry and both dataset counts. The existing `kyc` schema was accessed read-only.
-
-## 5. CRUD and immutable history
-
-**PASS.** Personal profiles, field presets, indoor/balcony/terrace presets, field and garden bookmarks, feedback and advisory notes passed create, read, update, and delete in the applicable browser and API workflows. Browser reloads showed persisted state; SQL confirmed writes and deletions. Canceled deletion preserved the record. Cross-account reads, edits and deletions were denied. Bookmark label changes preserved the prediction snapshot, and rewriting the historical input returned 405. [CRUD evidence](../reports/verification/database.md)
-
-## 6. Authentication
-
-**PASS.** Duplicate registration returned 409. Invalid credentials, wrong passwords and unknown accounts received safe 401 responses. Verified salted scrypt hashes, session and CSRF fingerprints, cookie reuse after refresh, expiry, logout and invalidation. The account throttle returned 429 with Retry-After. Signed-in writes without the matching CSRF header returned 403. [Authentication evidence](../reports/verification/database.md)
-
-## 7. Authorization
-
-**PASS.** Guest access to private endpoints returned 401. Public signup rejected the administrator and officer roles. Direct requests with other users' IDs failed. The farmer controlled case sharing, and revocation immediately removed officer access. Administrative role changes invalidated the affected session. [Authorization evidence](../reports/verification/database.md)
-
-## 8. Farmer
-
-**PASS.** Registered and signed in as a disposable farmer, entered seven measurements, viewed three ranked crops and local explanations, executed robustness and one-at-a-time sensitivity, and observed a low-support warning. Verified saved field profile CRUD, bookmark CRUD, private history and explicit sharing. [Farmer screenshot](../reports/verification/screenshots/04-farmer.png)
-
-## 9. Home gardener
-
-**PASS.** Registered and signed in as a disposable gardener and exercised indoor, balcony and terrace profiles. Verified catalogue search, plant requirements, pet and child safety filters, pot validation, recommendations and robustness. Edited and reopened a stored preset, generated a recommendation, and verified private history and bookmarks. [Gardener screenshot](../reports/verification/screenshots/05-gardener.png)
-
-## 10. Extension officer
-
-**PASS.** Administrator assignment enabled the officer dashboard. The officer opened two explicitly shared cases, compared measurements and rankings, inspected unfamiliar-input warnings, and created, edited and deleted notes across refresh. An unrelated officer was denied, and consent withdrawal resulted in 404. A reproduced asynchronous case-switch defect was corrected and retested. [Officer screenshot](../reports/verification/screenshots/06-officer.png)
-
-## 11. Administrator
-
-**PASS.** A disposable administrator signed in, reviewed service and database health, import information, model metadata and aggregate usage, and assigned an officer role. Ordinary users could not open the admin API. The installed administrator account stayed active. [Administrator screenshot](../reports/verification/screenshots/07-administrator.png)
-
-## 12. Field model
-
-**PASS.** The active field notebook reproduced all seven classifiers, the selected model bundle, comparison metrics, confusion matrix and importance reports in an isolated copy. Verified the 22 balanced classes, ordered features, disjoint stratified 1,320/440/440 partitions and training-fold preprocessing. Random Forest won training CV with **0.996964 macro F1** and classified **438/440** holdout examples correctly. The untouched deployment bundle independently reproduced the predictions. Global permutation importance and all seven local median replacements matched. [ML evidence](../reports/verification/ml.md)
-
-## 13. Garden model
-
-**PASS.** Both notebooks reproduced the candidate comparison, feature importance, and robustness. All 450 synthetic profiles stayed within single grouped splits. The deployed model reproduced **0.99743744 held-out average precision** on 6,930 synthetic labels. Catalogue, growing condition margins, safety filters and MySQL persistence passed. Real-world plant growth requires independent outcome data. [ML evidence](../reports/verification/ml.md)
-
-## 14. Robustness and sensitivity
-
-**PASS.** Independently regenerated trial draws, top-one retention, top-three overlap, switching frequencies, score spread and sensitivity endpoints. Verified individual and simultaneous modes. Each table row uses 250 trials and seed 42.
-
-| Scenario | Observed lead crop | Lead retained | Within training support |
-| --- | --- | ---: | ---: |
-| Familiar and stable | Rice | 234/250 | 250/250 |
-| Familiar and unstable | Maize | 106/250 | 250/250 |
-| Unfamiliar and stable | Chickpea | 250/250 | 0/250 |
-| Unfamiliar and unstable | Cotton | 140/250 | 19/250 |
-
-The unfamiliar examples displayed warnings even with a high retention rate. Both garden reference cases reproduced their observed 22% and 18% top-one retention. MySQL stored robustness summaries and seven field sensitivity rows on the tested run. [ML evidence](../reports/verification/ml.md)
-
-## 15. Invalid and unfamiliar inputs
-
-**PASS.** All 41 invalid field probes returned 422, including negative nutrients and rainfall, out-of-range humidity and pH, extreme temperature or rainfall, missing and invalid types, NaN and infinity. Valid range-outside and multivariate unfamiliar inputs returned rankings with explicit support warnings. Garden boolean numeric values now return 422. [ML evidence](../reports/verification/ml.md)
-
-## 16. Browser
-
-**PASS.** Chrome 158 exercised all pages at 320, 768 and 1280 px. All 12 responsive page checks passed. Keyboard skip links, form labels, status and errors, charts, persistent sessions, favicon, CSS, scripts, and Swagger passed. Current stylesheet returned 200 and 304, and legacy CSS matched its content. The final browser run logged zero unexpected local HTTP failures and JavaScript errors. [Browser log, harness and eight screenshots](../reports/verification/browser.md)
-
-## 17. Automated suite
-
-| Run | Collected | Passed | Failed | Skipped | Expected failures | Execution errors | Duration | Status |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Original default baseline | 60 | 57 | 0 | 3 | 0 | 0 | 6.49 s | PASS |
-| Final default | 68 | 65 | 0 | 3 | 0 | 0 | 9.63 s | PASS |
-| Final with live MySQL | 68 | 68 | 0 | 0 | 0 | 0 | 21.52 s | PASS |
-
-Three default skips require explicit isolated MySQL opt-in. Two dependency deprecation warnings appeared, from OpenTelemetry and the Starlette TestClient integration. Eight new pytest cases cover confirmed validation and credential-template defects. A separate Chrome regression covers the officer race.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m pytest -q
-# Separate shell scoped to loopback MySQL port 33316 and the disposable schema
-$env:KYC_DB_NAME = 'kyc_legacy_test'
-$env:KYC_DB_LIVE_TEST_NAME = 'kyc_legacy_test'
-$env:KYC_DB_LIVE_TEST = '1'
-.\.venv\Scripts\python.exe -m pytest -q --basetemp=.qa-run/pytest-verified-live
+```python
+result = annotate_support(garden, df, PIPELINE, recommend(garden, df, PIPELINE, limit), SUPPORT)
 ```
 
-## 18. Live MySQL
+After:
 
-**PASS.** All three opt-in tests passed on the isolated instance. The independent SQL-backed CRUD run observed four new owned history rows, 13 ranked results, two robustness records and seven field sensitivity records. A forced insert failure rolled back the transaction and left no partial record. Registration, session, rollback, and concurrent throttle assertions ran against disposable data. Final read-only recheck preserved the seven installed history records and administrator ID 1. [Database evidence](../reports/verification/database.md)
+```python
+ranked_plants = recommend(garden, df, PIPELINE, limit)
+result = annotate_support(garden, df, PIPELINE, ranked_plants, SUPPORT)
+```
 
-## 19. Postman collection
+## API and database
 
-**PASS** via Newman 6.2.3. The initial actual Newman run exposed 17 failing assertions after successful login. The corrected export passed 42 requests and 48 assertions. A separate 23-request role run passed 30 assertions for officer consent and advisory notes, admin operations, role boundaries, and field sensitivity. The checked-in export contained no password or active session token. Postman Desktop was **NOT TESTED**. [Newman evidence](../reports/verification/execution.md)
+Added GET /api/field/history and GET /api/garden/history. The [API reference](API_DOCUMENTATION.md) lists every retained route and its purpose, including the legacy /predict alias. The removed route paths below include all their former methods:
 
-## 20. Public deployment
+- `/api/admin/overview`
+- `/api/admin/users`
+- `/api/admin/users/{user_id}`
+- `/api/auth/login`
+- `/api/auth/logout`
+- `/api/auth/me`
+- `/api/auth/register`
+- `/api/auth/status`
+- `/api/cases`
+- `/api/cases/{case_id}`
+- `/api/cases/{case_id}/notes`
+- `/api/cases/{case_id}/notes/{note_id}`
+- `/api/feedback`
+- `/api/feedback/{feedback_id}`
+- `/api/field/robustness`
+- `/api/garden/robustness`
+- `/api/history`
+- `/api/history/{prediction_id}`
+- `/api/officers`
+- `/api/profile`
+- `/api/profiles`
+- `/api/profiles/{profile_id}`
+- `/api/saved-predictions`
+- `/api/saved-predictions/{saved_id}`
 
-**BLOCKED.** ngrok 3.39.11 was installed and its configuration check passed. The agent was stopped, port 4040 was closed, and the config had no explicit endpoint or named tunnel. Public HTTPS, homepage, assets and cookie delivery could not be exercised. The existing domain and token were preserved. To restore the assigned development domain, use `ngrok http 8001 --inspect=false`. For an explicit domain, add `--url` with the exact existing HTTPS URL. [Deployment evidence](../reports/verification/execution.md)
+The active tables are dataset_imports, plants, field_crop_samples, prediction_history, recommendation_results and schema_migrations. Input and result snapshots have independent prediction IDs. Each normalized ranked row references its parent. Old private ownership, session and analysis tables are excluded from initialization. Migration performs additive DDL and preserves existing rows and foreign keys. Only the two completed prediction actions are read by public history. The [database design](DATABASE_DESIGN.md) gives the relationships. The [MySQL guide](MYSQL_SETUP.md) contains setup grants, backup, rehearsal, migration, validation and serving commands.
 
-## 21. Portability
+## Execution and evaluation
 
-**PASS** for a clean Windows environment on the same machine. Downloaded pinned wheels into a new environment and ran setup, dependency checks, notebook kernel setup, and both inference endpoints in offline mode. Verified missing credentials return `503 invalid_credentials`. `start.bat` and direct Python startup passed. Windows rejected the downloaded unsigned PowerShell launcher under RemoteSigned on this host, so that launch is **BLOCKED**; its syntax check passed. The Windows policy and working virtual environment were preserved. A different physical machine and macOS are **NOT TESTED**. [Portability evidence](../reports/verification/execution.md)
+Follow the [README](../README.md) to install dependencies and start the server. The [architecture guide](ARCHITECTURE.md) traces the form, JSON request, Pydantic validation, fitted model, transaction, response and public history read. Catalogue searches read plant requirements. Insights requests read evaluation metadata. Neither issues a prediction. The [API guide](API_DOCUMENTATION.md) gives PowerShell examples and the [deployment guide](DEPLOYMENT_GUIDE.md) gives the ngrok command.
 
-## 22. Security findings
+The [test record](TEST_REPORT.md) gives the executed checks and limits. All 51 tests passed with the live MySQL test enabled. An initial run against the earlier suite still expected sessions, the dashboard and deployed robustness routes. Those tests were replaced with removed-route assertions, offline research checks and public-history coverage. Dedicated browser checks then exercised actual submissions and catalogue details. The garden baseline comparison used a 1e-10 numeric tolerance for existing floating-point variation. There was no retraining or change to the model artifacts.
 
-- **PASS** for local role, ownership, session, CSRF, throttle, rollback and safe-error regressions.
-- **BLOCKED** for closing the exposed-password incident. The active password had been placed in `.env.example`, and the initial file-inspection output showed it. The template was cleared and retested. Treat that password and any earlier template copies as exposed. An authorized administrator must rotate it and update the private configuration before sharing or publicly exposing the project. This QA preserved the existing `.env` and account credentials.
-- **MANUAL REVIEW** for host-level MySQL reachability. The original MySQL service listened on all local interfaces during QA. Firewall reachability from other devices was not measured. The app uses its loopback connection and the ngrok command in this report forwards the application port.
+## File-level changes
 
-## 23. Confirmed defects
+### Added
 
-| ID | Severity | Reproduction and expected behaviour | Corrective files and verified result |
-| --- | --- | --- | --- |
-| QA-SEC-01 | High | Read the shareable environment example. Its password matched the live setting. A shared template must leave that field empty. | Cleared `.env.example` and added the invariant test in `tests/test_application.py`. A shareable-file scan found zero remaining plaintext matches. Active rotation remains blocked. |
-| QA-SEC-02 | Low | Send an extra caller-chosen input key to account login. The HTTP 422 response reflected the key in its location. Error metadata should omit caller-provided names. | `api_errors.py` removes the extra-field location leaf. The new application test verified the same 422 with a safe body location. |
-| QA-CLIENT-01 | Medium | Run the 42-request export through Newman. Sign-in returned 200, then subsequent writes failed CSRF; detail requests could fall back to a list. | `KYC.postman_collection.json` reads the proper cookie jar and checks resolved IDs. Newman passed all 48 assertions afterward. |
-| QA-DB-01 | Low | Request a workspace page offset above MySQL's maximum. It previously reached SQL and returned 503. The API should reject it as invalid input. | Bounded offsets in `api/accounts.py`. New workspace regression passed and live MySQL returned 422 above the maximum. |
-| ML-QA-01 | Medium | Send boolean temperature or month to either garden write endpoint. Pydantic coerced them and returned 200. Numeric measurements require numbers. | Added a pre-validation check in `kyc_core.py`. Four garden regression cases return 422. |
-| ML-QA-02 | Low | Send an unsupported field perturbation key. Validation echoed the caller-provided key. The response should describe the supported inputs. | `api/field.py` rejects unsupported keys before nested parsing. The field regression verified a safe 422. |
-| QA-UI-01 | Medium | Delay case A in Chrome and select case B. The older response replaced case B and left the wrong note form active. The selected case must control the editor. | `web/dashboard.js` guards request order and removes the previous form during loading. Chrome reproduced the failure and passed the delayed-response regression after correction. |
+- `web/docs.html` — Shared navigation shell for the interactive API documentation.
+- `web/docs.js` — Starts Swagger using the live OpenAPI schema and explains how to access the schema when the CDN is unavailable.
 
-## 24. Files changed and evidence
+- `database/migrations/004_public_history.sql` — Creates the ranked child table on fresh and earlier schemas.
+- `web/catalogue.html` — Dedicated search and plant-detail page.
+- `web/catalogue.js` — Shares the requirement renderer with garden recommendations and handles catalogue searches.
+- `web/history.html` — One responsive history layout for the two separate public destinations.
+- `web/history.js` — Fetches the selected history and renders public conditions, times, scores and results.
 
-- The configuration and client changes are in `.env.example`, `.gitignore`, and `KYC.postman_collection.json`.
-- The application changes are in `api_errors.py`, `api/accounts.py`, `api/field.py`, `kyc_core.py`, and `web/dashboard.js`.
-- The regression changes are in `tests/test_application.py`, `tests/test_field_research.py`, `tests/test_project.py`, and `tests/test_workspace.py`.
-- The updated guides are `README.md`, `MYSQL_SETUP.md`, `INTEGRATION_STATUS.md`, `TEST_REPORT.md`, `FINAL_REVIEW_CHECKLIST.md`, and this report.
-- Separate files record the [browser](../reports/verification/browser.md), [database](../reports/verification/database.md), [ML](../reports/verification/ml.md), and [execution](../reports/verification/execution.md) checks. The browser evidence links the runnable harness, its log and all redacted screenshots.
+### Modified
 
-## 25. Official 40-mark rubric
+- `.env.example`
+- `INSTALLATION.txt`
+- `KYC.postman_collection.json`
+- `README.md`
+- `api/field.py`
+- `api/garden.py`
+- `api_errors.py`
+- `backend/api.py`
+- `database/__main__.py`
+- `database/migrate.py`
+- `database/store.py`
+- `docs/API_DOCUMENTATION.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DATABASE_DESIGN.md`
+- `docs/DEPLOYMENT_GUIDE.md`
+- `docs/FINAL_VERIFICATION_REPORT.md`
+- `docs/HOME_GARDEN_README.md`
+- `docs/HOME_GARDEN_STATUS.md`
+- `docs/MYSQL_SETUP.md`
+- `docs/PROJECT_INVENTORY.md`
+- `docs/TEST_REPORT.md`
+- `docs/VIVA_GUIDE.md`
+- `main.py`
+- `reports/ui-redesign/browser.md`
+- `reports/ui-redesign/runtime.md`
+- `reports/verification/browser.md`
+- `reports/verification/database.md`
+- `reports/verification/execution.md`
+- `reports/verification/ml.md`
+- `start.bat`
+- `start.ps1`
+- `tests/test_application.py`
+- `tests/test_database.py`
+- `tests/test_field_research.py`
+- `tests/test_integration.py`
+- `tests/test_project.py`
+- `web/conditions.js`
+- `web/field.html`
+- `web/field.js`
+- `web/garden.html`
+- `web/garden.js`
+- `web/icons.svg`
+- `web/index.html`
+- `web/layout.js`
+- `web/predictors.css`
+- `web/site.css`
+- `web/site.js`
 
-| Criterion | Potential marks | Verified evidence | Human assessment |
-| --- | ---: | --- | --- |
-| Presentation | 5 | Problem statement, architecture, methods, stack, slide outline and demo sequence are documented. | MANUAL REVIEW for slide quality, clarity, delivery and demonstration readiness. |
-| Code execution | 20 | Integrated site and modules ran. Reproduced training, error handling and the full test suite. Source paths and execution flow are in the architecture guide. | MANUAL REVIEW for individual source explanation and execution-flow understanding. |
-| Database design | 5 | MySQL schema, normalized ownership and case relationships, referential integrity, CRUD, and transactional persistence verified. | Evaluator assesses design and explanation. |
-| Stakeholder usage | 5 | All four verified role workflows and representative browser accessibility checks have evidence. | MANUAL REVIEW for broader user usability and real-world applicability. |
-| Innovation | 5 | Verified global and local explanation, sensitivity, stability, support warnings, and scoped officer collaboration. | MANUAL REVIEW for novelty, impact, and future scalability. |
+### Deleted
 
-The official form lists a possible five-mark deduction for a basic input-and-prediction-only project. The demo shows the additional functionality. Marks are determined by the evaluators. [Architecture](ARCHITECTURE.md) · [Rubric checklist](FINAL_REVIEW_CHECKLIST.md) · [Viva guide](VIVA_GUIDE.md)
+- `PROJECT_CLEANUP_REPORT.md` — Previous release cleanup summary, superseded by this report.
+- `api/accounts.py` — Retired account, session, workspace and administrative HTTP handlers.
+- `database/accounts.py` — Retired password, role and session database operations.
+- `database/migrations/002_workspace.sql` — Account schema creation is obsolete. Migration 004 retains the ranked-result table.
+- `database/migrations/003_sensitivity.sql` — The retired deployed analysis no longer writes sensitivity children.
+- `database/workspace.py` — Retired account-owned profiles, notes, cases and saved records.
+- `docs/CHANGELOG.md` — Superseded by the current implementation report and student guides.
+- `docs/FINAL_REVIEW_CHECKLIST.md` — Superseded by the current implementation report and student guides.
+- `docs/IMPLEMENTATION_PLAN.md` — Superseded by the current implementation report and student guides.
+- `docs/INTEGRATION_STATUS.md` — Superseded by the current implementation report and student guides.
+- `docs/STAKEHOLDER_WORKFLOWS.md` — Superseded by the current implementation report and student guides.
+- `docs/UI_REDESIGN_REPORT.md` — Superseded by the current implementation report and student guides.
+- `reports/ui-redesign/browser-check.mjs` — Previous-release browser harness required removed account and analysis workflows. Its historical results and screenshots remain archived.
+- `reports/verification/browser-check.mjs` — Previous-release browser harness required removed account and analysis workflows. Its historical results and screenshots remain archived.
+- `tests/test_workspace.py` — Account lifecycle and private workspace tests covered retired routes.
+- `web/dashboard.html` — Retired account page and its forms.
+- `web/dashboard.js` — Retired session, profile, case and administration interactions.
+- `web/garden_sensitivity.csv` — Former public analysis panel used this copy. Notebook results remain in results/.
 
-## 26. Remaining limitations
+## Project statistics
 
-- Authorized password rotation and verification of the installed configuration are required before distribution or public use.
-- The public endpoint, Postman Desktop, second browser engine, screen reader, macOS and a physical teammate installation were unverified.
-- Field holdout performance is measured on the supplied dataset. Garden accuracy measures synthetic-rule agreement. Independent farming and cultivation outcomes are unavailable.
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Project files | 175 | 164 |
+| Source lines | 8,011 | 3,905 |
+| Pinned direct dependencies | 21 | 21 |
 
-## 27. Readiness verdict
-
-**PASS** for the local technical demonstration following the documented commands. **BLOCKED** for unconditional submission readiness until authorized credential rotation closes the high-severity finding. Public deployment and presentation delivery have separate statuses. The corrected local server is available at `http://127.0.0.1:8001/`.
+The inventory compares the supplied directory with the delivered directory using file hashes. The download contains no Git metadata. Counts exclude the virtual environment, caches, notebook checkpoints and private .env. Source lines include blanks and comments in Python, JavaScript, HTML, CSS, SQL, PowerShell, batch and shell scripts, including tests. Notebook JSON, model files and documentation count as files only. Research artifacts and historical screenshots retain their original hashes.

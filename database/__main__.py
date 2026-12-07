@@ -72,17 +72,12 @@ def main():
     commands = parser.add_subparsers(dest='command', required=True)
     for command in ('init', 'migrate', 'status', 'history-count'):
         commands.add_parser(command)
-    commands.add_parser('promote-admin', help='Assign the administrator role to an existing account.').add_argument('email')
     args = parser.parse_args()
     try:
-        if args.command == 'promote-admin':
-            from database.accounts import promote_admin
-            result = promote_admin(args.email)
-        else:
-            methods = {'init': initialize, 'migrate': migrate, 'status': store.health, 'history-count': history_counts}
-            result = methods[args.command]()
+        methods = {'init': initialize, 'migrate': migrate, 'status': store.health, 'history-count': history_counts}
+        result = methods[args.command]()
         print(json.dumps(result, indent=2))
-    except (store.DatabaseError, store.RecordError, ValueError) as exc:
+    except (store.DatabaseError, ValueError) as exc:
         print(f'Database setup failed: {exc}', file=sys.stderr)
         return 1
     return 0

@@ -2,6 +2,8 @@
 .predictor-page .page-intro { margin-bottom: 1.3rem; }
 .predictor-page .page-intro h1 { margin: 0 0 .4rem; }
 .predictor-page .page-intro p { margin: 0; color: #506458; }
+.predictor-page .image-hero p { max-width: 48ch; color: white; }
+.predictor-page .image-hero h1 { font-size: clamp(28px, 2.8vw, 40px); }
 .predictor-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .predictor-column { min-width: 0; }
 .predictor-page .panel h2 { margin-bottom: .9rem; }
@@ -22,8 +24,6 @@
 .result-empty { text-align: center; background: var(--paper); padding: 1.6rem 1rem; border-radius: 8px; }
 .result-empty img { display: block; margin: 0 auto .8rem; object-fit: contain; }
 .result-empty p { max-width: 36ch; margin: .4rem auto 0; color: #506458; }
-.result-actions { margin: .85rem 0; }
-.result-actions a { font-size: .88rem; }
 .plant-card { margin: .8rem 0; padding: .9rem; border: 1px solid var(--line); border-radius: 8px; }
 .plant-card .plant-category { color: var(--muted); margin: -.2rem 0 .7rem; text-transform: capitalize; }
 .catalogue-link { display: inline-block; margin-top: .85rem; }

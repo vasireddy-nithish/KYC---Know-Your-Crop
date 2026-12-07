@@ -6,7 +6,7 @@ import pickle
 from typing import Annotated
 
 import sklearn
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse
 
 from database import store
@@ -19,7 +19,6 @@ from kyc_core import (
     load_catalogue,
     recommend,
     record,
-    robustness,
 )
 
 
@@ -59,7 +58,7 @@ def catalogue():
 
 
 @router.get('/health')
-def health():
+def health() -> dict:
     return {'status': 'ok', 'plants': len(catalogue()), 'model': META['selected_model']}
 
 
@@ -69,7 +68,7 @@ def home():
 
 
 @router.get('/metadata')
-def metadata():
+def metadata() -> dict:
     df = catalogue()
     return {
         **META,
@@ -82,7 +81,7 @@ def metadata():
 
 
 @router.get('/plants')
-def plants(q: Annotated[str, Query(max_length=120)] = '', category: Annotated[str, Query(max_length=80)] = 'all'):
+def plants(q: Annotated[str, Query(max_length=120)] = '', category: Annotated[str, Query(max_length=80)] = 'all') -> list[dict]:
     df = catalogue()
     if category != 'all':
         df = df[df.category == category]
@@ -94,7 +93,7 @@ def plants(q: Annotated[str, Query(max_length=120)] = '', category: Annotated[st
 
 
 @router.get('/plants/{plant_id}')
-def plant(plant_id: str):
+def plant(plant_id: str) -> dict:
     df = catalogue()
     df = df[df.plant_id == plant_id]
     if df.empty:
@@ -103,26 +102,25 @@ def plant(plant_id: str):
 
 
 @router.post('/recommend')
-def rank(garden: Garden, limit: int = Query(10, ge=1, le=77)):
-    df = catalogue()
+def rank(garden: Garden, response: Response, limit: int = Query(10, ge=1, le=77)) -> dict:
+    try:
+        df = catalogue()
+    except store.DatabaseError as exc:
+        # During an outage the model can still use its verified local catalogue.
+        if exc.code == 'dataset_mismatch':
+            raise
+        df = PLANTS
     if garden.category != 'all' and garden.category not in set(df.category):
         raise HTTPException(422, 'Unknown plant category')
-    result = annotate_support(garden, df, PIPELINE, recommend(garden, df, PIPELINE, limit), SUPPORT)
-    store.save_prediction(
+    ranked_plants = recommend(garden, df, PIPELINE, limit)
+    result = annotate_support(garden, df, PIPELINE, ranked_plants, SUPPORT)
+    response.headers['X-History-Status'] = store.save_prediction(
         'garden', 'recommend', META['selected_model'],
         {**garden.model_dump(mode='json'), 'limit': limit}, result,
     )
     return result
 
 
-@router.post('/robustness')
-def stability(garden: Garden, trials: int = Query(100, ge=1, le=200)):
-    df = catalogue()
-    if garden.category != 'all' and garden.category not in set(df.category):
-        raise HTTPException(422, 'Unknown plant category')
-    result = robustness(garden, df, PIPELINE, trials)
-    store.save_prediction(
-        'garden', 'robustness', META['selected_model'],
-        {**garden.model_dump(mode='json'), 'trials': trials}, result,
-    )
-    return result
+@router.get('/history')
+def history() -> list[dict]:
+    return store.history('garden', 'recommend', Garden.model_fields)

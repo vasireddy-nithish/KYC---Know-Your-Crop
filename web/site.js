@@ -1,12 +1,6 @@
 'use strict';
 
 window.KYC = (() => {
-  const roles = {
-    farmer: 'Farmer',
-    home_gardener: 'Home Gardener',
-    extension_officer: 'Agricultural Extension Officer',
-    administrator: 'Administrator'
-  };
   const models = {
     random_forest: 'Random Forest',
     decision_tree: 'Decision Tree',
@@ -33,12 +27,6 @@ window.KYC = (() => {
     return element;
   }
 
-  function link(text, href, className) {
-    const element = node('a', text, className);
-    element.href = href;
-    return element;
-  }
-
   function detail(summary, content) {
     const element = node('details');
     element.append(node('summary', summary), content);
@@ -50,17 +38,8 @@ window.KYC = (() => {
     target.textContent = message;
   }
 
-  function csrfToken() {
-    const cookie = document.cookie.split('; ').find(value => value.startsWith('kyc_csrf='));
-    return cookie ? cookie.slice('kyc_csrf='.length) : null;
-  }
-
-  async function request(path, { method = 'GET', body, signal } = {}) {
+  async function request(path, { method = 'GET', body, signal, historyNotice } = {}) {
     const headers = new Headers({ Accept: 'application/json' });
-    const csrf = csrfToken();
-    if (csrf && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-      headers.set('X-CSRF-Token', csrf);
-    }
     if (body !== undefined) headers.set('Content-Type', 'application/json');
     let response;
     try {
@@ -86,6 +65,12 @@ window.KYC = (() => {
       error.status = response.status;
       error.code = json?.code;
       throw error;
+    }
+    if (historyNotice) {
+      const saved = response.headers.get('X-History-Status');
+      if (saved === 'saved') status(historyNotice, 'Saved to shared prediction history.');
+      else if (saved === 'disabled') status(historyNotice, 'MySQL is disabled. This prediction was not saved.');
+      else status(historyNotice, 'MySQL could not confirm that this prediction was saved.', true);
     }
     return json;
   }
@@ -148,5 +133,5 @@ window.KYC = (() => {
     return value && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleString() : 'Unavailable';
   };
 
-  return { $, roles, node, link, button, detail, status, csrfToken, request, table, chart, label, percent, number, modelName, date };
+  return { $, node, button, detail, status, request, table, chart, label, percent, number, modelName, date };
 })();

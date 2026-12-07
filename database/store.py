@@ -1,6 +1,5 @@
 """MySQL access. One short-lived connection per operation; no shared cursor."""
 from contextlib import contextmanager
-from contextvars import ContextVar
 from pathlib import Path
 import hashlib
 import json
@@ -9,8 +8,6 @@ import os
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG = logging.getLogger(__name__)
-prediction_user = ContextVar('prediction_user', default=None)
-prediction_session_hash = ContextVar('prediction_session_hash', default=None)
 
 
 def _ensure_connector_tls_compatibility():
@@ -39,14 +36,6 @@ class DatabaseError(RuntimeError):
     def __init__(self, message, code='unavailable'):
         super().__init__(message)
         self.code = code
-
-
-class RecordError(RuntimeError):
-    """An expected conflict or missing record in an account workflow."""
-
-    def __init__(self, status, message):
-        super().__init__(message)
-        self.status = status
 
 
 def settings():
@@ -83,7 +72,7 @@ def connect():
         if not user or user.lower() == 'root' or not password:
             raise DatabaseError('Configure a non-root MySQL user and password in .env.', 'invalid_credentials')
         return mysql.connector.connect(host=host, port=int(values.get('KYC_DB_PORT', '3306')),
-            user=user, password=password, database=values.get('KYC_DB_NAME', 'kyc_db'),
+            user=user, password=password, database=values.get('KYC_DB_NAME', 'kyc_final'),
             charset='utf8mb4', autocommit=False, use_pure=True, connection_timeout=5,
             read_timeout=15, write_timeout=15, time_zone='+00:00')
     except DatabaseError:
@@ -113,14 +102,14 @@ def transaction():
             conn.rollback()
         except Exception:
             LOG.warning('MySQL rollback failed')
-        if isinstance(exc, (DatabaseError, RecordError)):
+        if isinstance(exc, DatabaseError):
             raise
         errno = getattr(exc, 'errno', None)
         LOG.warning('MySQL operation failed (%s, errno=%s)', type(exc).__name__, errno)
         if errno in {1054, 1146}:
             raise DatabaseError('MySQL schema is incomplete. Run python -m database migrate or init.', 'missing_tables') from None
         if errno in {1044, 1142, 1143, 1227}:
-            raise DatabaseError('MySQL user lacks a required privilege. See MYSQL_SETUP.md.', 'insufficient_privileges') from None
+            raise DatabaseError('MySQL user lacks a required privilege. See docs/MYSQL_SETUP.md.', 'insufficient_privileges') from None
         raise DatabaseError('MySQL operation failed.', 'operation_failed') from None
     finally:
         if cur is not None:
@@ -182,89 +171,68 @@ def active_catalogue(expected_df, expected_sha):
     return df
 
 
-def schema_version(cur):
-    """An unversioned database can keep serving existing guest predictions."""
-    cur.execute(
-        "SELECT COUNT(*) FROM information_schema.tables "
-        "WHERE table_schema=DATABASE() AND table_name='schema_migrations'"
-    )
-    if cur.fetchone() != (1,):
-        return 0
-    cur.execute('SELECT COALESCE(MAX(version),0) FROM schema_migrations')
-    return cur.fetchone()[0]
-
-
-def workspace_schema_ready(cur):
-    return schema_version(cur) >= 2
-
-
-def require_workspace(cur):
-    if not workspace_schema_ready(cur):
-        raise DatabaseError('Account features require MySQL schema version 2. See MYSQL_SETUP.md.', 'migration_required')
-
-
-def lock_prediction_author(cur, user_id):
-    # Take the user lock before the session lock, in the same order as deactivation.
-    cur.execute('SELECT active FROM users WHERE user_id=%s FOR SHARE', (user_id,))
-    user = cur.fetchone()
-    if user and user[0]:
-        cur.execute(
-            'SELECT user_id FROM auth_sessions WHERE token_hash=%s AND user_id=%s AND expires_at > UTC_TIMESTAMP() FOR SHARE',
-            (prediction_session_hash.get(), user_id),
-        )
-        if cur.fetchone():
-            return
-    raise RecordError(401, 'Session expired or access changed. Sign in again.')
-
-
 def save_prediction(module, action, model, inputs, result):
-    if not enabled():
-        return
-    with transaction() as cur:
-        version = schema_version(cur)
-        workspace_ready = version >= 2
-        user_id = prediction_user.get()
-        if user_id is not None:
-            if not workspace_ready:
-                raise DatabaseError('Account features require MySQL schema version 2. See MYSQL_SETUP.md.', 'migration_required')
-            lock_prediction_author(cur, user_id)
-        cur.execute('INSERT INTO prediction_history (module_name, action_name, model_name, inputs, result) VALUES (%s,%s,%s,%s,%s)',
-                    (module, action, model, dumps(inputs), dumps(result)))
-        prediction_id = cur.lastrowid
-        if not workspace_ready:
-            return
-        if user_id is not None:
-            cur.execute('INSERT INTO user_predictions (prediction_id, user_id) VALUES (%s,%s)',
-                        (prediction_id, user_id))
-        if action == 'robustness':
-            trials = result.get('valid_trials', result.get('trials', inputs.get('trials')))
+    # Commit the snapshot and its ranked results together.
+    try:
+        if not enabled():
+            return 'disabled'
+        with transaction() as cur:
             cur.execute(
-                'INSERT INTO robustness_results '
-                '(prediction_id, trials, top1_retention) VALUES (%s,%s,%s)',
-                (prediction_id, trials, result.get('top1_retention')),
+                'INSERT INTO prediction_history (module_name, action_name, model_name, inputs, result) '
+                'VALUES (%s, %s, %s, %s, %s)',
+                (module, action, model, dumps(inputs), dumps(result)),
             )
-            sensitivity = result.get('sensitivity', [])
-            if version >= 3 and sensitivity:
-                cur.executemany(
-                    'INSERT INTO sensitivity_results '
-                    '(prediction_id,feature_name,low_value,high_value,low_crop,high_crop,probability_range_pp) '
-                    'VALUES (%s,%s,%s,%s,%s,%s,%s)',
-                    [(prediction_id, item['feature'], item['low']['value'], item['high']['value'],
-                      item['low']['recommended_crop'], item['high']['recommended_crop'],
-                      item['probability_range_pp']) for item in sensitivity],
-                )
-        else:
-            ranked = result.get('top_predictions', []) if module == 'field' else result.get('matches', [])
-            if ranked:
-                label = 'crop' if module == 'field' else 'plant_id'
-                score = 'probability' if module == 'field' else 'score'
+            prediction_id = cur.lastrowid
+            rows = []
+            if module == 'field':
+                for rank, item in enumerate(result.get('top_predictions', []), 1):
+                    rows.append((prediction_id, rank, item['crop'], item['probability'] / 100))
+            else:
+                for rank, item in enumerate(result.get('matches', []), 1):
+                    rows.append((prediction_id, rank, item['plant_id'], item['score']))
+            if rows:
                 cur.executemany(
                     'INSERT INTO recommendation_results '
                     '(prediction_id, rank_position, recommendation_key, model_score) VALUES (%s,%s,%s,%s)',
-                    [(prediction_id, rank, item[label],
-                      item[score] / 100 if module == 'field' else item[score])
-                     for rank, item in enumerate(ranked, 1)],
+                    rows,
                 )
+    except DatabaseError as exc:
+        LOG.warning('Prediction storage unavailable (%s)', exc.code)
+        return 'unavailable'
+    return 'saved'
+
+
+def history(module, action, input_names):
+    with transaction() as cur:
+        cur.execute(
+            'SELECT prediction_id, created_at, inputs, result FROM prediction_history '
+            'WHERE module_name=%s AND action_name=%s '
+            'ORDER BY created_at DESC, prediction_id DESC LIMIT 50',
+            (module, action),
+        )
+        records = cur.fetchall()
+
+    public_rows = []
+    for prediction_id, created_at, raw_inputs, raw_result in records:
+        inputs = json.loads(raw_inputs)
+        result = json.loads(raw_result)
+        # Only return model fields, even if an older snapshot contains extra keys.
+        conditions = {name: inputs.get(name) for name in input_names}
+        if module == 'field':
+            recommendation = result.get('recommended_crop')
+            score = result.get('prediction_probability')
+        else:
+            recommendation = None
+            score = None
+            matches = result.get('matches', [])
+            if matches:
+                recommendation = matches[0]['common_name']
+                score = matches[0]['score']
+        public_rows.append({
+            'id': prediction_id, 'created_at': created_at.isoformat() + 'Z',
+            'inputs': conditions, 'recommendation': recommendation, 'score': score,
+        })
+    return public_rows
 
 
 def health():

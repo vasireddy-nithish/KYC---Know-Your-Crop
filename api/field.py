@@ -2,14 +2,14 @@
 import hashlib
 import json
 import pickle
-from typing import Annotated, Literal
+from typing import Literal
 
 import sklearn
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from database import store
-from field_crop.analysis import prediction, robustness
+from field_crop.analysis import prediction
 from field_crop.config import ARTIFACT_VERSION, DATA, FEATURES, MODEL_DIR, MODEL_FILE, PHYSICAL_RANGES
 
 
@@ -67,29 +67,6 @@ class CropInput(BaseModel):
         return value
 
 
-class RobustnessInput(CropInput):
-    perturbations: dict[str, Annotated[float, Field(ge=0, strict=True)]] = Field(
-        default_factory=dict, description='Override selected absolute half-widths. Use zero to keep a measurement fixed.'
-    )
-    mode: Literal['simultaneous', 'individual'] = 'simultaneous'
-
-    @field_validator('perturbations', mode='before')
-    @classmethod
-    def validate_perturbation_names(cls, values):
-        if isinstance(values, dict) and any(feature not in FEATURES for feature in values):
-            raise ValueError('Unknown perturbation feature. Use N, P, K, temperature, humidity, ph, or rainfall.')
-        return values
-
-    @field_validator('perturbations')
-    @classmethod
-    def validate_perturbations(cls, values):
-        for feature, value in values.items():
-            limit = META['perturbation']['max_half_widths'][feature]
-            if value > limit:
-                raise ValueError(f'{feature} perturbation half-width must be at most {limit}.')
-        return values
-
-
 class RankedCrop(BaseModel):
     crop: str
     probability: float
@@ -134,82 +111,31 @@ class CropPrediction(BaseModel):
     local_explanation: LocalExplanation
 
 
-class ScoreVariation(BaseModel):
-    mean: float
-    std: float
-    min: float
-    max: float
-
-
-class SensitivityMeasurement(BaseModel):
-    value: float
-    recommended_crop: str
-    top_predictions: list[RankedCrop]
-    baseline_crop_probability: float
-    training_support: Literal['supported', 'low_support']
-
-
-class FeatureSensitivity(BaseModel):
-    feature: str
-    low: SensitivityMeasurement
-    high: SensitivityMeasurement
-    probability_range_pp: float
-    measurements: list[SensitivityMeasurement]
-
-
-class RobustnessResponse(BaseModel):
-    baseline: CropPrediction
-    trials: int
-    seed: int
-    mode: Literal['simultaneous', 'individual']
-    perturbations: dict[str, float]
-    top1_retention: float
-    top3_retention: float
-    top3_overlap_mean: float
-    switch_rate: float
-    crop_switching_frequency: dict[str, float]
-    probability_variation: ScoreVariation
-    support_retention: float
-    stability: Literal['stable', 'sensitive', 'unstable']
-    warnings: list[str]
-    sensitivity: list[FeatureSensitivity]
-
-
 @router.get('/')
-def home():
+def home() -> dict:
     return {'message': 'Crop Recommendation API is running!'}
 
 
 @router.get('/health')
-def health():
+def health() -> dict:
     return {'status': 'healthy', 'loaded_models': [MODEL_NAME]}
 
 
 @router.get('/metadata')
-def metadata():
+def metadata() -> dict:
     """Read classifier selection, validation metrics and global feature importance."""
     return META
 
 
 @router.post('/predict', response_model=CropPrediction)
-def predict_crop(data: CropInput):
+def predict_crop(data: CropInput, response: Response):
     """Rank crops and explain the leading model score and data coverage."""
     values = data.model_dump(mode='json')
     result = prediction(MODEL, SUPPORT, MODEL_NAME, values)
-    store.save_prediction('field', 'predict', MODEL_NAME, values, result)
+    response.headers['X-History-Status'] = store.save_prediction('field', 'predict', MODEL_NAME, values, result)
     return result
 
 
-@router.post('/robustness', response_model=RobustnessResponse)
-def analyze_robustness(
-    data: RobustnessInput,
-    trials: Annotated[int, Query(ge=2, le=500)] = 100,
-    seed: Annotated[int, Query(ge=0, le=4294967295)] = 42,
-):
-    """Measure how often crop rankings change across seeded perturbation trials."""
-    values = data.model_dump(mode='json', include=set(FEATURES))
-    widths = {**META['perturbation']['default_half_widths'], **data.perturbations}
-    result = robustness(MODEL, SUPPORT, MODEL_NAME, values, widths, trials, seed, data.mode)
-    inputs = {**values, 'mode': data.mode, 'trials': trials, 'seed': seed, 'perturbations': widths}
-    store.save_prediction('field', 'robustness', MODEL_NAME, inputs, result)
-    return result
+@router.get('/history')
+def history() -> list[dict]:
+    return store.history('field', 'predict', FEATURES)

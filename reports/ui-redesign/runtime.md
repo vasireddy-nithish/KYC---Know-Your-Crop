@@ -1,3 +1,5 @@
+> Historical evidence from the previous release. See the [current verification report](../../docs/FINAL_VERIFICATION_REPORT.md).
+
 # Runtime verification for the UI redesign
 
 The installed FastAPI application stayed on `127.0.0.1:8001`. Reads of the existing `kyc` database used a read-only transaction. Mutating tests used a separate MySQL 8.0.46 process bound to `127.0.0.1:33316`, with randomly generated disposable credentials.

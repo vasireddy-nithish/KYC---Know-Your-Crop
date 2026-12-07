@@ -1,3 +1,5 @@
+> Historical evidence from the previous release. See the [current verification report](../../docs/FINAL_VERIFICATION_REPORT.md).
+
 # Browser and stakeholder verification
 
 **PASS.** Chrome 158.0.8127.108 ran the complete browser harness using Node.js 26.7.0 and Chrome DevTools Protocol. The application ran on loopback port 8002 against the isolated MySQL schema. All accounts and records used fictional QA data. Screenshots removed account email text and cleared credential inputs before capture.
@@ -37,7 +39,7 @@ node --check reports/verification/browser-check.mjs
 node reports/verification/browser-check.mjs
 ```
 
-The complete run exited with code 0. [Browser harness](browser-check.mjs) · [Recorded output](browser-run.txt)
+The complete run exited with code 0. Browser harness (retired harness) · [Recorded output](browser-run.txt)
 
 `.\.venv\Scripts\python.exe -m pytest -q tests/test_application.py --basetemp=.qa-run/browser-pytest` also passed all five focused application tests in 3.25 seconds with two dependency warnings.
 

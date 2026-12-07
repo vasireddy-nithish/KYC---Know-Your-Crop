@@ -1,71 +1,136 @@
-# MySQL setup
+# Run KYC with MySQL 8
 
-KYC uses MySQL 8.0 or later and the pinned Connector/Python dependency. It accepts a local loopback database host. The existing `.env` takes effect when the process has no override. Keep the MySQL port private.
+Use a local MySQL server. In the examples, replace the sample password placeholders with separate local secrets. Use the MySQL command-line tools from their installation directory if they are outside PATH.
 
-## Provision an empty database
+## Fresh installation
 
-Run this as an authorized MySQL administrator. Substitute your chosen database, account and strong password.
+From PowerShell, open the MySQL client. Enter your operator password at its prompt.
 
-```sql
-CREATE DATABASE IF NOT EXISTS kyc CHARACTER SET utf8mb4;
-CREATE USER 'kyc_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_A_STRONG_PASSWORD';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, REFERENCES
-ON kyc.* TO 'kyc_app'@'127.0.0.1';
+```powershell
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
 ```
 
-For an existing installation with the original project grants, sign in to MySQL using the application account and check `SELECT CURRENT_USER(), DATABASE();`. An authorized administrator can grant missing privileges using that account's exact host and database. The example below matches the supplied installation names. Skip the grant if it is already in place.
+Check whether the target exists with `SELECT schema_name FROM information_schema.schemata WHERE schema_name = 'kyc_final';`. If it exists, inspect its tables and counts before proceeding. For a new installation, create the database and use a local setup account. Reuse an existing account only if its grants are appropriate and you have its credentials.
 
 ```sql
-GRANT UPDATE, REFERENCES ON kyc.* TO 'kyc_app'@'127.0.0.1';
+CREATE DATABASE kyc_final CHARACTER SET utf8mb4;
+CREATE USER 'kyc_setup'@'localhost' IDENTIFIED BY 'YOUR_SETUP_PASSWORD';
+GRANT SELECT, INSERT, CREATE, REFERENCES ON `kyc\_final`.* TO 'kyc_setup'@'localhost';
 ```
 
-A separate migration account can hold `CREATE`, `INDEX` and `REFERENCES` if preferred. The application account needs read access to the reference tables and migrations. It needs the appropriate `SELECT`, `INSERT`, `UPDATE` and `DELETE` privileges for transactions in the application tables. Catalogue and training-data editing is unavailable through the website.
-
-## Configure and migrate
-
-Use the project Python environment and keep local credentials in `.env`. This example copies `.env.example` only for an unconfigured checkout.
+Copy the configuration template only when creating a new configuration.
 
 ```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-Set `KYC_DB_MODE=mysql`, `KYC_DB_HOST`, `KYC_DB_PORT`, `KYC_DB_NAME`, `KYC_DB_USER` and `KYC_DB_PASSWORD`. The template uses `127.0.0.1:3306`, database `kyc`, and user `kyc_app`. Enter your own password only in the private `.env`. Set `KYC_DB_MODE=off` for CSV/model operation without account or persistence features.
+Set the following values in the local file. Process environment variables override these settings.
 
-For a fresh schema, install the migrations and import the two source datasets.
+```dotenv
+KYC_DB_MODE=mysql
+KYC_DB_HOST=127.0.0.1
+KYC_DB_PORT=3306
+KYC_DB_NAME=kyc_final
+KYC_DB_USER=kyc_setup
+KYC_DB_PASSWORD=YOUR_SETUP_PASSWORD
+```
 
 ```powershell
 .\.venv\Scripts\python.exe -m database init
 .\.venv\Scripts\python.exe -m database status
 ```
 
-For a populated original KYC schema, retain your existing data and credentials. Check `/api/auth/status` first. A database already at version 3 needs only the status checks below.
+Initialization creates the six current tables and seeds the 77 plants and 2,200 field samples. A repeated initialization checks the existing import fingerprints and counts.
+
+## Optional migration of an older installation
+
+For a fresh installation, skip to **Serving privileges**.
+
+1. Stop the previous application and other writers. Record the counts with `SELECT module_name, action_name, COUNT(*) FROM prediction_history GROUP BY module_name, action_name;`.
+2. Back up the whole existing schema to a private location outside the website. Use a new backup filename. The dump includes any legacy private records. Run in PowerShell with a database operator that can read the complete schema:
 
 ```powershell
+$backup = Join-Path $env:USERPROFILE ("kyc-" + (Get-Date -Format yyyyMMdd-HHmmss) + "-backup.sql")
+mysqldump -u root -p --single-transaction --no-tablespaces --result-file=$backup kyc
+if ($LASTEXITCODE -ne 0) { throw "Backup failed" }
+```
+
+3. Verify the backup by restoring it into a new, empty rehearsal schema. In the MySQL client, substitute the actual backup path using forward slashes:
+
+```sql
+CREATE DATABASE kyc_rehearsal CHARACTER SET utf8mb4;
+USE kyc_rehearsal;
+SOURCE C:/private/path/to/kyc-backup.sql
+SELECT module_name, action_name, COUNT(*) FROM prediction_history GROUP BY module_name, action_name;
+```
+
+4. Give the setup user the same setup grants on the rehearsal schema. Point `KYC_DB_NAME` at it and run the commands below. Compare the history counts and test both history pages. Repeat against the intended schema after verifying the rehearsal.
+
+```powershell
+.\.venv\Scripts\python.exe -m database migrate
 .\.venv\Scripts\python.exe -m database status
 .\.venv\Scripts\python.exe -m database history-count
 ```
 
-If a schema upgrade is pending and the account has the necessary privileges, run `.\.venv\Scripts\python.exe -m database migrate` in the project shell.
+Migration 004 creates the ranked-result table if absent. It accepts previously installed versions 2 and 3, preserves existing prediction IDs and snapshots, and leaves legacy private tables and foreign keys intact. Existing field/predict and garden/recommend snapshots can appear in the shared histories. Legacy robustness actions are excluded. The application has no dependency on the old ownership table. Physical removal of legacy data is a separate operator decision requiring explicit approval. For rollback, switch the former application to a verified pre-upgrade restore. Retain the upgraded database separately to preserve any later submissions.
 
-`init` seeds empty reference tables and verifies existing imports. A fingerprint or row-count mismatch stops the operation. Migrations are additive and recorded by version and checksum. See [database design](DATABASE_DESIGN.md).
+## Serving privileges
 
-## Check status
+After setup, create a separate serving user. In the MySQL client:
 
-- `GET /api/database/health` reports connected with 77 plants and 2,200 samples, or disabled when explicitly offline.
-- A database failure returns HTTP 503 with a safe error message and diagnostic code, such as invalid credentials, missing database, missing tables or dataset mismatch.
-- `GET /api/auth/status` reports whether the account schema is ready. An original four-table database can serve predictions while account migration is pending. Migration 3 enables queryable sensitivity summary rows for new field robustness runs.
-- Once a demo user has registered, an authorized local operator can bootstrap an administrator with `python -m database promote-admin demo-admin@example.com`. The admin dashboard manages further role changes.
-
-## Run opt-in live tests
-
-Provision a separate database with a name such as `kyc_review_test` and grant privileges to a dedicated test user using the provisioning SQL above. In a new PowerShell session, configure `KYC_DB_MODE=mysql`, the test host, port, user and password in process variables. Set the dedicated schema explicitly.
-
-```powershell
-$env:KYC_DB_NAME = 'kyc_review_test'
-$env:KYC_DB_LIVE_TEST_NAME = 'kyc_review_test'
-$env:KYC_DB_LIVE_TEST = '1'
-.\.venv\Scripts\python.exe -m pytest -q -m mysql_live --basetemp=.pytest_mysql
+```sql
+CREATE USER 'kyc_public_app'@'localhost' IDENTIFIED BY 'YOUR_APP_PASSWORD';
+GRANT SELECT ON kyc_final.plants TO 'kyc_public_app'@'localhost';
+GRANT SELECT ON kyc_final.dataset_imports TO 'kyc_public_app'@'localhost';
+GRANT SELECT ON kyc_final.field_crop_samples TO 'kyc_public_app'@'localhost';
+GRANT SELECT, INSERT ON kyc_final.prediction_history TO 'kyc_public_app'@'localhost';
+GRANT INSERT ON kyc_final.recommendation_results TO 'kyc_public_app'@'localhost';
 ```
 
-Close that terminal when finished to discard its overrides. Live tests write disposable accounts and predictions to the dedicated schema. Ordinary tests force offline mode unless they substitute mocked database access.
+Change `KYC_DB_USER` and `KYC_DB_PASSWORD` in .env to this serving user and restart KYC. Keep the local configuration and dumps private.
+
+## Verify the fresh installation
+
+Run the initializer twice using the setup account. In the MySQL client, select the target and check the initial counts before submitting either form.
+
+```sql
+USE kyc_final;
+SELECT DATABASE();
+SHOW TABLES;
+SELECT COUNT(*) FROM plants;
+SELECT COUNT(*) FROM field_crop_samples;
+SELECT COUNT(*) FROM prediction_history;
+SELECT COUNT(*) FROM recommendation_results;
+```
+
+Expect six tables and counts of 77, 2200, 0 and 0 respectively. Switch .env to the restricted serving account. Run these commands in the project folder:
+
+```powershell
+Get-ChildItem Env:KYC_DB* | Select-Object -ExpandProperty Name
+.\.venv\Scripts\python.exe -m database status
+.\start.ps1
+```
+
+The first command shows only the names of shell overrides. Clear stale overrides in the launching shell. Open http://127.0.0.1:8001/, submit one field and one garden prediction, then open both history pages. Refreshing a history page should leave its count unchanged. To inspect the two new entries, run the following with the setup account against kyc_final:
+
+```sql
+SELECT module_name, action_name, COUNT(*)
+FROM prediction_history GROUP BY module_name, action_name;
+SELECT prediction_id, rank_position, recommendation_key, model_score
+FROM recommendation_results ORDER BY prediction_id, rank_position;
+```
+
+## Live regression test
+
+Provision an isolated schema named `kyc_public_test` with the same setup grants for a dedicated test user. Set the local connection variables for that instance, then run:
+
+```powershell
+$env:KYC_DB_MODE = 'mysql'
+$env:KYC_DB_NAME = 'kyc_public_test'
+$env:KYC_DB_LIVE_TEST_NAME = 'kyc_public_test'
+$env:KYC_DB_LIVE_TEST = '1'
+.\.venv\Scripts\python.exe -m pytest -q -m mysql_live
+```
+
+The test initializes the isolated schema, inserts real records, reads each history and checks rollback.

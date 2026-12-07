@@ -5,7 +5,8 @@ from fastapi.testclient import TestClient
 import pandas as pd
 import pytest
 
-from api.field import META, MODEL_NAME
+from api.field import META, MODEL, MODEL_NAME, SUPPORT
+from field_crop.analysis import robustness
 from field_crop.config import DATA, FEATURES, RESULTS
 from field_crop.train import candidates, validate_dataset
 from main import app
@@ -17,7 +18,6 @@ UNUSUAL = {'N': 97, 'P': 8, 'K': 204, 'temperature': 30.335, 'humidity': 19.685,
            'ph': 5.414, 'rainfall': 73.558}
 AMBIGUOUS = {'N': 98, 'P': 35, 'K': 18, 'temperature': 23.79746068, 'humidity': 74.82913698,
              'ph': 6.252797548, 'rainfall': 91.76337172}
-ROBUSTNESS = '/api/field/robustness'
 
 
 def test_classifier_comparison_reproduces_selection_and_heldout_counts():
@@ -85,14 +85,10 @@ def test_prediction_explanations_cover_all_features():
     assert all(row['model_method'] for row in META['global_feature_importance'])
 
 
-def test_seeded_robustness_measures_switches_and_persists_analysis(monkeypatch):
-    stored = []
-    monkeypatch.setattr('database.store.save_prediction', lambda *args: stored.append(args))
-    url = f'{ROBUSTNESS}?trials=250&seed=42'
-    response = client.post(url, json=AMBIGUOUS)
-    assert response.status_code == 200
-    result = response.json()
-    assert result == client.post(url, json=AMBIGUOUS).json()
+def test_seeded_robustness_measures_switches():
+    widths = META['perturbation']['default_half_widths']
+    result = robustness(MODEL, SUPPORT, MODEL_NAME, AMBIGUOUS, widths, 250, 42, 'simultaneous')
+    assert result == robustness(MODEL, SUPPORT, MODEL_NAME, AMBIGUOUS, widths, 250, 42, 'simultaneous')
     assert result['stability'] == 'unstable' and result['warnings']
     assert 0 < result['top1_retention'] < .7
     assert result['switch_rate'] == pytest.approx(1 - result['top1_retention'])
@@ -101,38 +97,17 @@ def test_seeded_robustness_measures_switches_and_persists_analysis(monkeypatch):
     assert 0 <= result['top3_retention'] <= result['top3_overlap_mean'] <= 1
     assert result['probability_variation']['std'] > 0
     assert [row['feature'] for row in result['sensitivity']] == FEATURES
-    assert stored[0][:3] == ('field', 'robustness', MODEL_NAME)
-    assert stored[0][3]['seed'] == 42 and stored[0][3]['perturbations'] == result['perturbations']
-    assert stored[0][4] == result
-
 
 def test_individual_perturbation_respects_fixed_inputs_and_physical_limits():
     widths = dict.fromkeys(FEATURES, 0)
     widths['humidity'] = 2
-    body = {**EXAMPLE, 'humidity': 100, 'perturbations': widths, 'mode': 'individual'}
-    result = client.post(f'{ROBUSTNESS}?trials=20', json=body).json()
+    conditions = {**EXAMPLE, 'humidity': 100}
+    result = robustness(MODEL, SUPPORT, MODEL_NAME, conditions, widths, 20, 42, 'individual')
     assert result['mode'] == 'individual'
     for row in result['sensitivity']:
         if row['feature'] == 'humidity':
             assert row['low']['value'] == 98 and row['high']['value'] == 100
         else:
             assert row['low']['value'] == row['high']['value'] == EXAMPLE[row['feature']]
-    simultaneous = client.post(f'{ROBUSTNESS}?trials=20', json={**body, 'mode': 'simultaneous'}).json()
+    simultaneous = robustness(MODEL, SUPPORT, MODEL_NAME, conditions, widths, 20, 42, 'simultaneous')
     assert {**result, 'mode': 'simultaneous'} == simultaneous
-
-
-@pytest.mark.parametrize('query,overrides', [
-    ('?trials=501', {}), ('?seed=-1', {}), ('', {'rainfall': 999}), ('', {'ph': -1}), ('', {'unknown': 1}),
-])
-def test_robustness_validates_trial_limits_and_widths(query, overrides):
-    response = client.post(ROBUSTNESS + query, json={**EXAMPLE, 'perturbations': overrides})
-    assert response.status_code == 422
-
-
-def test_unknown_perturbation_names_are_not_echoed_in_validation_errors():
-    invalid_name = 'private-marker-not-for-error-responses'
-    for width in (1, 'invalid'):
-        response = client.post(ROBUSTNESS, json={**EXAMPLE, 'perturbations': {invalid_name: width}})
-        assert response.status_code == 422
-        assert invalid_name not in response.text
-        assert response.json()['detail'][0]['loc'] == ['body', 'perturbations']

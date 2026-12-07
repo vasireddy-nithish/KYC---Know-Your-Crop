@@ -1,3 +1,5 @@
+> Historical evidence from the previous release. See the [current verification report](../../docs/FINAL_VERIFICATION_REPORT.md).
+
 # Database, authentication, and ownership verification
 
 ## Existing database

@@ -1,16 +1,16 @@
 'use strict';
 
 // Only the shared navigation and header are built here. Each page owns its main content.
-window.KYCLayout = (() => {
-  const { $, roles, request, csrfToken } = window.KYC;
+(() => {
+  const { $, request } = window.KYC;
   const sidebar = $('sidebar');
   const topbar = $('topbar');
   const isGarden = ['/home-garden', '/api/garden/'].includes(location.pathname);
   const modelPage = isGarden ? '/home-garden' : '/field-crops';
   const groups = [
-    ['Workspace', [['Overview', '/', 'overview'], ['Field Crops', '/field-crops', 'field'], ['Home Garden', '/home-garden', 'garden']]],
-    ['Analytics', [['Model Insights', modelPage + '#insights', 'insights'], ['Stability Analysis', modelPage + '#stability', 'stability']]],
-    ['Account', [['My Workspace', '/dashboard', 'workspace']]],
+    ['Workspace', [['Overview', '/', 'overview'], ['Field Crops', '/field-crops', 'field'], ['Home Garden', '/home-garden', 'garden'], ['Plant Catalogue', '/plant-catalogue', 'leaf']]],
+    ['Analytics', [['Model Insights', modelPage + '#insights', 'insights']]],
+    ['History Usage', [['Field Prediction History', '/field-history', 'workspace'], ['Garden Prediction History', '/garden-history', 'workspace']]],
     ['Developers', [['API Documentation', '/docs', 'docs']]]
   ];
 
@@ -35,11 +35,6 @@ window.KYCLayout = (() => {
       for (const [name, path, symbol] of items) {
         const item = document.createElement('a');
         item.href = path;
-        // Keep a loaded profile and any edits when switching views in the same tool.
-        if ((location.search || location.pathname === '/api/garden/') &&
-            (isGarden || location.pathname === '/field-crops') && path.split('#')[0] === modelPage) {
-          item.href = path.includes('#') ? '#' + path.split('#')[1] : '#predict';
-        }
         item.dataset.page = path;
         item.innerHTML = icon(symbol);
         item.append(name);
@@ -48,13 +43,8 @@ window.KYCLayout = (() => {
       navigation.append(section);
     }
     sidebar.append(navigation);
-    sidebar.insertAdjacentHTML('beforeend', '<div class="account-box"><span class="account-icon">' + icon('user') +
-      '</span><div><strong id="sidebar-account-name">Guest account</strong><span id="sidebar-account-role" hidden></span>' +
-      '<a href="/dashboard#auth" id="sidebar-signin">Sign In / Register</a>' +
-      '<button id="sidebar-logout" type="button" hidden>Sign out</button>' +
-      '<p id="sidebar-message" role="status"></p></div></div>');
     topbar.innerHTML = '<div class="header-start"><button type="button" id="menu-toggle" class="menu-button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">' +
-      icon('menu') + '</button><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Workspace</a><span aria-hidden="true">/</span>' +
+      icon('menu') + '</button><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/" id="breadcrumb-group">Workspace</a><span aria-hidden="true">/</span>' +
       '<strong id="breadcrumb-current" aria-current="page"></strong></nav></div>' +
       '<span id="health" class="health" role="status">Checking status&hellip;</span>';
   }
@@ -62,12 +52,13 @@ window.KYCLayout = (() => {
   // A fragment selects an analytics view. Other fragments point inside the current page.
   function updateNavigation() {
     let path = isGarden ? '/home-garden' : location.pathname;
-    if (['/field-crops', '/home-garden'].includes(path) && ['#insights', '#stability'].includes(location.hash)) {
+    if (['/field-crops', '/home-garden'].includes(path) && location.hash === '#insights') {
       path += location.hash;
     }
     for (const item of sidebar.querySelectorAll('.sidebar-nav a')) {
       if (item.dataset.page === path) {
         item.setAttribute('aria-current', 'page');
+        $('breadcrumb-group').textContent = item.parentElement.querySelector('p').textContent;
         $('breadcrumb-current').textContent = item.textContent;
       } else {
         item.removeAttribute('aria-current');
@@ -86,43 +77,6 @@ window.KYCLayout = (() => {
     else if ($('menu-toggle').offsetWidth) $('menu-toggle').focus();
   }
 
-  function setAccount(account, displayName) {
-    $('sidebar-account-name').textContent = account ? (displayName || account.email.split('@')[0]) : 'Guest account';
-    $('sidebar-account-role').textContent = account ? roles[account.role] : '';
-    $('sidebar-account-role').hidden = !account;
-    $('sidebar-signin').hidden = Boolean(account);
-    $('sidebar-logout').hidden = !account;
-    $('sidebar-message').textContent = '';
-  }
-
-  async function loadAccount() {
-    if (!csrfToken()) return;
-    try {
-      const account = await request('/api/auth/me');
-      setAccount(account);
-      const profile = await request('/api/profile');
-      setAccount(account, profile?.display_name);
-    } catch (error) {
-      if (error.status === 401) setAccount(null);
-      else $('sidebar-message').textContent = 'Account details unavailable.';
-    }
-  }
-
-  async function signOut() {
-    if ($('dashboard-logout')) {
-      $('dashboard-logout').click();
-      return;
-    }
-    $('sidebar-logout').disabled = true;
-    try {
-      await request('/api/auth/logout', { method: 'POST' });
-      location.assign('/dashboard');
-    } catch (error) {
-      $('sidebar-message').textContent = error.message;
-      $('sidebar-logout').disabled = false;
-    }
-  }
-
   // The platform health response includes both models and the database.
   async function loadSystemStatus() {
     const badge = $('health');
@@ -132,16 +86,10 @@ window.KYCLayout = (() => {
       const health = await request('/health');
       if (health.database?.status !== 'connected') {
         message = health.database?.status === 'disabled' ? 'Database disabled' : 'Database unavailable';
-        detail = 'Account and history features require a connected database.';
+        detail = 'Prediction history requires a connected database.';
       } else if (health.status === 'ok' && health.field?.status === 'healthy' && health.garden?.status === 'ok') {
-        const auth = await request('/api/auth/status');
-        if (auth.status === 'ready') {
-          message = 'System online';
-          detail = 'MySQL connected. Accounts ready.';
-        } else {
-          message = 'Accounts unavailable';
-          detail = 'MySQL connected. Account readiness requires attention.';
-        }
+        message = 'System online';
+        detail = 'Both models and MySQL are ready.';
       }
     } catch (error) {
       message = 'Status unavailable';
@@ -156,11 +104,8 @@ window.KYCLayout = (() => {
   buildLayout();
   updateNavigation();
   loadSystemStatus();
-  // The dashboard already fetches and refreshes its session and profile.
-  if (location.pathname !== '/dashboard') loadAccount();
   $('menu-toggle').addEventListener('click', () => toggleSidebar(true));
   $('menu-close').addEventListener('click', () => toggleSidebar(false));
-  $('sidebar-logout').addEventListener('click', signOut);
   sidebar.addEventListener('click', event => {
     if (event.target.closest('a') && document.body.classList.contains('menu-open')) toggleSidebar(false);
   });
@@ -180,5 +125,4 @@ window.KYCLayout = (() => {
   window.addEventListener('pageshow', event => {
     if (event.persisted) location.reload();
   });
-  return { setAccount };
 })();

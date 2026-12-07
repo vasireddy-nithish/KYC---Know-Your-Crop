@@ -1,7 +1,7 @@
 'use strict';
 
 window.KYCConditions = (() => {
-  const { node, request, status, label } = window.KYC;
+  const { node, status, label } = window.KYC;
   const field = [
     { name: 'N', label: 'Nitrogen (N)', value: 90, min: 0, max: 1000 },
     { name: 'P', label: 'Phosphorus (P)', value: 42, min: 0, max: 1000 },
@@ -105,12 +105,15 @@ window.KYCConditions = (() => {
     }
 
     function read() {
-      return Object.fromEntries(specs.map(spec => {
+      const values = {};
+      for (const spec of specs) {
         const input = inputs.get(spec.name);
-        if (input.type === 'checkbox') return [spec.name, input.checked];
-        if (spec.choices) return [spec.name, input.value];
-        return [spec.name, input.value === '' ? null : input.valueAsNumber];
-      }));
+        if (input.type === 'checkbox') values[spec.name] = input.checked;
+        else if (spec.choices) values[spec.name] = input.value;
+        else if (input.value === '') values[spec.name] = null;
+        else values[spec.name] = input.valueAsNumber;
+      }
+      return values;
     }
 
     function addCategories(categories) {
@@ -135,23 +138,6 @@ window.KYCConditions = (() => {
     return { read, set, setBounds, addCategories };
   }
 
-  async function loadProfile(module, editor, output) {
-    const id = new URLSearchParams(location.search).get('profile');
-    if (!id) return;
-    if (!/^\d+$/.test(id)) {
-      status(output, 'The saved profile link is invalid.', true);
-      return;
-    }
-    try {
-      const profile = await request(`/api/profiles/${id}`);
-      if (profile.module !== module) throw new Error('This saved profile belongs to the other recommendation tool.');
-      editor.set(profile.inputs);
-      status(output, `Loaded saved profile “${profile.name}”.`);
-    } catch (error) {
-      status(output, error.status === 401 ? 'Sign in to load your saved profile.' : error.message, true);
-    }
-  }
-
   // Switch visible sections in this document so forms and results stay in memory.
   function enablePredictorViews(editor) {
     const title = document.getElementById('view-title');
@@ -163,22 +149,22 @@ window.KYCConditions = (() => {
       const hash = location.hash;
       let view = 'predict';
       if (hash === '#insights') view = 'insights';
-      if (hash === '#stability') view = 'stability';
+      title.closest('.page-intro').classList.toggle('image-hero', view === 'predict');
       title.textContent = defaultTitle;
       description.textContent = defaultDescription;
+      const template = document.getElementById('insights-switch');
+      const switcher = document.querySelector('nav.module-switch');
       if (view === 'insights') {
+        if (!switcher) template.after(template.content.cloneNode(true));
         title.textContent = 'Model Insights';
         description.textContent = 'Explore the training data, classifier evaluation and global feature importance.';
-      } else if (view === 'stability') {
-        title.textContent = 'Stability Analysis';
-        description.textContent = 'Explore how changes to your growing conditions affect recommendation rankings.';
       }
+      if (view === 'predict' && switcher) switcher.remove();
       for (const section of document.querySelectorAll('[data-show]')) {
         section.hidden = !section.dataset.show.split(' ').includes(view);
       }
       document.title = 'KYC | ' + title.textContent;
-      if (hash === '#catalogue') document.getElementById('catalogue')?.scrollIntoView();
-      else if (event && event.type === 'hashchange') {
+      if (event && event.type === 'hashchange') {
         title.focus({ preventScroll: true });
         window.scrollTo(0, 0);
       }
@@ -186,28 +172,12 @@ window.KYCConditions = (() => {
 
     function resetConditions() {
       editor.set({});
-      status(document.getElementById('profile-notice'), 'Default growing conditions restored.');
+      status(document.getElementById('condition-notice'), 'Default growing conditions restored.');
     }
 
     document.getElementById('reset-conditions').addEventListener('click', resetConditions);
     window.addEventListener('hashchange', showView);
     showView();
-  }
-
-  // A result carries its submitted values only in this link's click handler.
-  function resultActions(editor, submitted) {
-    const actions = node('div', undefined, 'actions result-actions');
-    const analyze = window.KYC.link('Analyze these conditions', '#stability', 'btn');
-    analyze.id = 'analyze-result';
-    analyze.addEventListener('click', function restoreSubmittedConditions() {
-      editor.set(submitted);
-      status(document.getElementById('profile-notice'), 'Using the conditions from your recommendation.');
-    });
-    actions.append(analyze);
-    if (window.KYC.csrfToken()) {
-      actions.append(window.KYC.link('Save from prediction history', '/dashboard#history', 'btn button-secondary'));
-    }
-    return actions;
   }
 
   function modelFacts(pairs) {
@@ -221,5 +191,5 @@ window.KYCConditions = (() => {
   }
 
   const featureName = key => field.find(spec => spec.name === key)?.label || label(key);
-  return { render, loadProfile, field, garden, featureName, enablePredictorViews, resultActions, modelFacts };
+  return { render, field, garden, featureName, enablePredictorViews, modelFacts };
 })();

@@ -1,3 +1,5 @@
+> Historical evidence from the previous release. See the [current verification report](../../docs/FINAL_VERIFICATION_REPORT.md).
+
 # Execution, collection, and portability evidence
 
 ## Running application and baseline

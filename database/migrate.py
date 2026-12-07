@@ -6,8 +6,7 @@ from database import store
 
 MIGRATIONS = (
     (1, 'schema.sql'),
-    (2, 'migrations/002_workspace.sql'),
-    (3, 'migrations/003_sensitivity.sql'),
+    (4, 'migrations/004_public_history.sql'),
 )
 
 
@@ -27,7 +26,8 @@ def apply(cur):
     )
     cur.execute('SELECT version, source_sha256 FROM schema_migrations ORDER BY version')
     applied = dict(cur.fetchall())
-    available = {version for version, _ in MIGRATIONS}
+    # Versions 2 and 3 belong to older installations. Leave their tables intact.
+    available = {1, 2, 3, 4}
     if applied.keys() - available:
         raise store.DatabaseError('The database schema is newer than this application.', 'schema_version_mismatch')
     for version, name in MIGRATIONS:

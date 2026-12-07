@@ -40,10 +40,9 @@ def test_geometry():
     assert client.post('/api/garden/recommend',json={'diameter_cm':5,'depth_cm':5,'volume_l':12}).status_code==422
 
 
-@pytest.mark.parametrize('path', ['/api/garden/recommend', '/api/garden/robustness?trials=1'])
 @pytest.mark.parametrize('field', ['temperature_c', 'month'])
-def test_garden_rejects_booleans_for_numeric_inputs(path, field):
-    response = client.post(path, json={field: True})
+def test_garden_rejects_booleans_for_numeric_inputs(field):
+    response = client.post('/api/garden/recommend', json={field: True})
     assert response.status_code == 422
     assert response.json()['detail'][0]['loc'] == ['body', field]
 
@@ -73,10 +72,12 @@ def test_apis():
     assert all('training_support_distance' in x and 'outside_synthetic_support' in x for x in r.json()['matches'])
     assert client.post('/api/garden/recommend',json={'category':'nonsense'}).status_code==422
 def test_robustness():
-    r=client.post('/api/garden/robustness?trials=5',json={'category':'vegetable'}); assert r.status_code==200
-    j=r.json(); assert j['valid_trials']+j['invalid_geometry_trials']==5
-    assert 0<=j['top1_retention']<=1
-    assert j==client.post('/api/garden/robustness?trials=5',json={'category':'vegetable'}).json()
+    garden = Garden(category='vegetable')
+    result = robustness(garden, PLANTS, PIPELINE, 5)
+    assert result['valid_trials'] + result['invalid_geometry_trials'] == 5
+    assert 0 <= result['top1_retention'] <= 1
+    assert result == robustness(garden, PLANTS, PIPELINE, 5)
+
 
 def test_model_comparison_paths_are_separate():
     import json

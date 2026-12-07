@@ -1,3 +1,5 @@
+> Historical evidence from the previous release. See the [current verification report](../../docs/FINAL_VERIFICATION_REPORT.md).
+
 # UI redesign browser verification
 
 The final run passed with exit code 0. Chrome 158.0.8127.108 exercised the redesigned interface against a separate FastAPI process on loopback port 8002 and a disposable MySQL schema on port 33316. All sign-ins, predictions, state changes and negative API checks used that application. The test used synthetic growing profiles and test identities from the reserved `example.invalid` domain. [Recorded output](browser-run.txt)
@@ -27,7 +29,7 @@ The run used Chrome's emulated viewports on Windows. Physical touch devices, scr
 
 ## Repeating the check
 
-The [browser harness](browser-check.mjs) uses the Chrome DevTools Protocol and the installed desktop Chrome. Each run creates a temporary browser profile and fictional test accounts. The harness requires a separate loopback application and an isolated MySQL test schema. Run it from the project root with the dedicated environment set.
+The browser harness (retired harness) uses the Chrome DevTools Protocol and the installed desktop Chrome. Each run creates a temporary browser profile and fictional test accounts. The harness requires a separate loopback application and an isolated MySQL test schema. Run it from the project root with the dedicated environment set.
 
 ```powershell
 node --check reports/ui-redesign/browser-check.mjs

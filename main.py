@@ -3,15 +3,14 @@ from contextlib import asynccontextmanager
 import logging
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from api.accounts import prediction_session, router as accounts_router
-from api.field import health as field_health, predict_crop, router as field_router
+from api.field import CropPrediction, health as field_health, predict_crop, router as field_router
 from api.garden import health as garden_health, router as garden_router
-from api_errors import record_server_error, register_error_handlers
+from api_errors import register_error_handlers
 from database import store
 
 WEB = Path(__file__).resolve().parent / 'web'
@@ -31,32 +30,25 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title='KYC | Know Your Crop',
+    docs_url=None,
     version='4.2.0',
-    description='Field and home-garden recommendations, stability analysis and stakeholder tools.',
+    description='Field and home-garden recommendations, plant catalogue and shared prediction history.',
     lifespan=lifespan,
 )
 register_error_handlers(app)
 app.mount('/assets', StaticFiles(directory=WEB), name='assets')
-prediction_dependencies = [Depends(prediction_session)]
-app.include_router(field_router, prefix='/api/field', tags=['Field crops'], dependencies=prediction_dependencies)
-app.include_router(garden_router, prefix='/api/garden', tags=['Home garden'], dependencies=prediction_dependencies)
-app.include_router(accounts_router, prefix='/api')
+app.include_router(field_router, prefix='/api/field', tags=['Field crops'])
+app.include_router(garden_router, prefix='/api/garden', tags=['Home garden'])
 
 
 @app.middleware('http')
 async def browser_headers(request: Request, call_next):
-    try:
-        response = await call_next(request)
-    except Exception:
-        record_server_error(500)
-        raise
-    if response.status_code >= 500:
-        record_server_error(response.status_code, getattr(request.state, 'error_code', None))
+    response = await call_next(request)
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['Referrer-Policy'] = 'same-origin'
     response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
-    if request.url.path in {'/', '/field-crops', '/home-garden', '/dashboard', '/api/garden/'}:
+    if request.url.path in {'/', '/field-crops', '/home-garden', '/plant-catalogue', '/field-history', '/garden-history', '/api/garden/'}:
         response.headers['Cache-Control'] = 'no-cache'
         response.headers['Content-Security-Policy'] = (
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -65,6 +57,13 @@ async def browser_headers(request: Request, call_next):
         )
     if request.url.path.startswith(('/api/', '/predict')) and request.url.path != '/api/garden/':
         response.headers['Cache-Control'] = 'no-store'
+    if request.url.path == '/docs':
+        response.headers['Cache-Control'] = 'no-cache'
+        response.headers['Content-Security-Policy'] = (
+            "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; object-src 'none'"
+        )
     return response
 
 
@@ -83,9 +82,20 @@ def garden_page():
     return FileResponse(WEB / 'garden.html')
 
 
-@app.get('/dashboard', include_in_schema=False)
-def dashboard_page():
-    return FileResponse(WEB / 'dashboard.html')
+@app.get('/docs', include_in_schema=False)
+def documentation_page():
+    return FileResponse(WEB / 'docs.html')
+
+
+@app.get('/plant-catalogue', include_in_schema=False)
+def catalogue_page():
+    return FileResponse(WEB / 'catalogue.html')
+
+
+@app.get('/field-history', include_in_schema=False)
+@app.get('/garden-history', include_in_schema=False)
+def history_page():
+    return FileResponse(WEB / 'history.html')
 
 
 @app.api_route('/site.css', methods=['GET', 'HEAD'], include_in_schema=False)
@@ -99,13 +109,13 @@ def favicon():
 
 
 @app.get('/api/database/health', tags=['Database'])
-def database_health():
+def database_health() -> dict:
     return store.health()
 
 
 @app.get('/health', tags=['Platform'])
-def health():
+def health() -> dict:
     return {'status': 'ok', 'database': store.health(), 'field': field_health(), 'garden': garden_health()}
 
 
-app.add_api_route('/predict', predict_crop, methods=['POST'], include_in_schema=False, dependencies=prediction_dependencies)
+app.add_api_route('/predict', predict_crop, methods=['POST'], response_model=CropPrediction, tags=['Field crops'], summary='Field prediction (compatibility alias)')

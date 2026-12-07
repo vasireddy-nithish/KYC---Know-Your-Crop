@@ -33,6 +33,9 @@ Thumbs.db
 ngrok.yml
 ngrok.yaml
 
+# Local distribution archives may contain caches or private files.
+*.zip
+
 # Local backups
 /reports/ui-redesign/frontend-before.zip
 /backups/
@@ -45,5 +48,6 @@ credentials.json
 secrets/
 *.local
 *.log
-*-backup.sql
-*-dump.sql
+*.sql
+!/database/schema.sql
+!/database/migrations/*.sql
